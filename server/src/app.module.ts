@@ -21,6 +21,10 @@ import { ReportsModule } from './reports/reports.module';
 import { AuditModule } from './audit/audit.module';
 import { AnalyseModule } from './analyse/analyse.module';
 import { SetupModule } from './setup/setup.module';
+import { ReleasesModule } from './releases/releases.module';
+import { TestResultsModule } from './test-results/test-results.module';
+import { ApprovalGatesModule } from './approval-gates/approval-gates.module';
+import { ProgrammesModule } from './programmes/programmes.module';
 import { crmEnvFile } from './config/local-paths';
 
 @Module({
@@ -48,6 +52,10 @@ import { crmEnvFile } from './config/local-paths';
     ReportsModule,
     AnalyseModule,
     SetupModule,
+    ReleasesModule,
+    TestResultsModule,
+    ApprovalGatesModule,
+    ProgrammesModule,
   ],
   controllers: [AppController],
   providers: [],
