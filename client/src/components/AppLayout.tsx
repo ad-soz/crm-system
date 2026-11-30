@@ -11,7 +11,6 @@ import {
   Settings,
   Menu,
   X,
-  Package,
 } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { cn } from '@/lib/utils';
@@ -26,7 +25,6 @@ const navItems = [
   { to: '/reports', label: 'Reports', icon: BarChart3, permission: 'deals.view' },
   { to: '/tasks', label: 'Tasks', icon: CheckSquare, permission: 'tasks.view' },
   { to: '/contacts', label: 'Contacts', icon: Contact, permission: 'contacts.view' },
-  { to: '/releases', label: 'Releases', icon: Package },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 

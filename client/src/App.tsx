@@ -16,8 +16,6 @@ import Reports from '@/pages/Reports';
 import Tasks from '@/pages/Tasks';
 import Contacts from '@/pages/Contacts';
 import Analyse from '@/pages/Analyse';
-import Releases from '@/pages/Releases';
-import ReleaseDetail from '@/pages/ReleaseDetail';
 import { SettingsLayout } from '@/components/settings/SettingsLayout';
 import { MyDetailsSection } from '@/components/settings/MyDetailsSection';
 import { AppearanceSection } from '@/components/appearance/AppearanceSection';
@@ -65,8 +63,6 @@ function App() {
                 <Route path="/tasks" element={<RequirePermission permission="tasks.view"><Tasks /></RequirePermission>} />
                 <Route path="/contacts" element={<RequirePermission permission="contacts.view"><Contacts /></RequirePermission>} />
                 <Route path="/analyse/:subject" element={<Analyse />} />
-                <Route path="/releases" element={<Releases />} />
-                <Route path="/releases/:id" element={<ReleaseDetail />} />
                 <Route path="/settings" element={<SettingsLayout />}>
                   <Route index element={<Navigate to="profile" replace />} />
                   <Route path="profile" element={<MyDetailsSection />} />

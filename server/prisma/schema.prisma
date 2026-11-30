@@ -30,10 +30,6 @@ model User {
   stageChanges DealStageChange[] @relation("StageChangeUser")
   tasks Task[] @relation("TaskAssignee")
   contacts Contact[] @relation("ContactToUser")
-  programmes Programme[] @relation("ProgrammeToUser")
-  releases Release[] @relation("ReleaseToUser")
-  testResults TestResult[] @relation("TestResultToUser")
-  approvalGates ApprovalGate[] @relation("ApprovalGateToUser")
 
   @@map("users")
 }
@@ -307,75 +303,4 @@ model AuditActor {
   setAt String @map("set_at")
 
   @@map("audit_actor")
-}
-
-// Project Planner: Phase 2 Models
-
-model Programme {
-  id String @id @default(uuid())
-  name String
-  startDate DateTime? @map("start_date")
-  endDate DateTime? @map("end_date")
-  status String @default("planning")
-  onTimePercentage Float @default(0) @map("on_time_percentage")
-  utilizationPercent Float @default(0) @map("utilization_percent")
-  activeRiskCount Int @default(0) @map("active_risk_count")
-  ownerId String? @map("owner_id")
-  owner User? @relation("ProgrammeToUser", fields: [ownerId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("programmes")
-}
-
-model Release {
-  id String @id @default(uuid())
-  projectId String? @map("project_id")
-  name String
-  version String
-  plannedDate DateTime? @map("planned_date")
-  status String @default("planning")
-  goNoGoDecision String? @map("go_no_go_decision")
-  createdById String? @map("created_by_id")
-  createdBy User? @relation("ReleaseToUser", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  testResults TestResult[] @relation("ReleaseToTestResult")
-  approvalGates ApprovalGate[] @relation("ReleaseToApprovalGate")
-
-  @@index([projectId])
-  @@map("releases")
-}
-
-model TestResult {
-  id String @id @default(uuid())
-  releaseId String @map("release_id")
-  testName String @map("test_name")
-  status String @default("pending")
-  errorMessage String? @map("error_message")
-  linkedIssueId String? @map("linked_issue_id")
-  executedById String? @map("executed_by_id")
-  executedBy User? @relation("TestResultToUser", fields: [executedById], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  release Release @relation("ReleaseToTestResult", fields: [releaseId], references: [id], onDelete: Cascade)
-
-  @@index([releaseId])
-  @@map("test_results")
-}
-
-model ApprovalGate {
-  id String @id @default(uuid())
-  releaseId String @map("release_id")
-  gateType String @map("gate_type")
-  status String @default("pending")
-  approvedById String? @map("approved_by_id")
-  approvedBy User? @relation("ApprovalGateToUser", fields: [approvedById], references: [id], onDelete: SetNull)
-  comments String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  release Release @relation("ReleaseToApprovalGate", fields: [releaseId], references: [id], onDelete: Cascade)
-
-  @@index([releaseId])
-  @@map("approval_gates")
 }
