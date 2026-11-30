@@ -454,3 +454,58 @@ export interface AuditPage extends Paginated<AuditEntry> {
   /** When auditing began. Changes before this are not in the log. */
   since: string | null;
 }
+
+// ---- Phase 2: Project Planner ----
+export interface Programme {
+  id: string;
+  name: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  status: string;
+  onTimePercentage: number;
+  utilizationPercent: number;
+  activeRiskCount: number;
+  owner?: Partial<User> | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Release {
+  id: string;
+  projectId?: string | null;
+  name: string;
+  version: string;
+  plannedDate?: string | null;
+  status: string;
+  goNoGoDecision?: string | null;
+  createdBy?: Partial<User> | null;
+  testResults?: TestResult[];
+  approvalGates?: ApprovalGate[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TestResult {
+  id: string;
+  releaseId: string;
+  testName: string;
+  status: string;
+  errorMessage?: string | null;
+  linkedIssueId?: string | null;
+  executedBy?: Partial<User> | null;
+  release?: Partial<Release> | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApprovalGate {
+  id: string;
+  releaseId: string;
+  gateType: string;
+  status: string;
+  comments?: string | null;
+  approvedBy?: Partial<User> | null;
+  release?: Partial<Release> | null;
+  createdAt: string;
+  updatedAt: string;
+}

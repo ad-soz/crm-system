@@ -46,3 +46,79 @@ export function getApiErrorMessage(error: unknown): string {
   }
   return 'An unexpected error occurred';
 }
+
+// ---- Phase 2: Releases ----
+export function fetchReleases(projectId?: string, status?: string, page = 1, limit = 100) {
+  return api.get('/releases', { params: { projectId, status, page, limit } });
+}
+
+export function createRelease(data: { name: string; version: string; projectId?: string; plannedDate?: string; status?: string }) {
+  return api.post('/releases', data);
+}
+
+export function fetchRelease(id: string) {
+  return api.get(`/releases/${id}`);
+}
+
+export function updateRelease(id: string, data: Partial<{ name: string; version: string; plannedDate: string; status: string; goNoGoDecision: string }>) {
+  return api.patch(`/releases/${id}`, data);
+}
+
+export function deleteRelease(id: string) {
+  return api.delete(`/releases/${id}`);
+}
+
+// ---- Phase 2: Test Results ----
+export function fetchTestResults(releaseId?: string, status?: string, page = 1, limit = 100) {
+  return api.get('/test-results', { params: { releaseId, status, page, limit } });
+}
+
+export function createTestResult(data: { releaseId: string; testName: string; status?: string; errorMessage?: string; linkedIssueId?: string }) {
+  return api.post('/test-results', data);
+}
+
+export function updateTestResult(id: string, data: Partial<{ testName: string; status: string; errorMessage: string; linkedIssueId: string }>) {
+  return api.patch(`/test-results/${id}`, data);
+}
+
+export function deleteTestResult(id: string) {
+  return api.delete(`/test-results/${id}`);
+}
+
+// ---- Phase 2: Approval Gates ----
+export function fetchApprovalGates(releaseId?: string, status?: string, page = 1, limit = 100) {
+  return api.get('/approval-gates', { params: { releaseId, status, page, limit } });
+}
+
+export function createApprovalGate(data: { releaseId: string; gateType: string; status?: string; comments?: string; approved?: boolean }) {
+  return api.post('/approval-gates', data);
+}
+
+export function updateApprovalGate(id: string, data: Partial<{ gateType: string; status: string; comments: string; approved: boolean }>) {
+  return api.patch(`/approval-gates/${id}`, data);
+}
+
+export function deleteApprovalGate(id: string) {
+  return api.delete(`/approval-gates/${id}`);
+}
+
+// ---- Phase 2: Programmes ----
+export function fetchProgrammes(status?: string, page = 1, limit = 100) {
+  return api.get('/programmes', { params: { status, page, limit } });
+}
+
+export function createProgramme(data: { name: string; startDate?: string; endDate?: string; status?: string }) {
+  return api.post('/programmes', data);
+}
+
+export function fetchProgramme(id: string) {
+  return api.get(`/programmes/${id}`);
+}
+
+export function updateProgramme(id: string, data: Partial<{ name: string; startDate: string; endDate: string; status: string; onTimePercentage: number; utilizationPercent: number; activeRiskCount: number }>) {
+  return api.patch(`/programmes/${id}`, data);
+}
+
+export function deleteProgramme(id: string) {
+  return api.delete(`/programmes/${id}`);
+}
