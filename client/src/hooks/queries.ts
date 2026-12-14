@@ -111,6 +111,20 @@ export function useDealHistory(id: string | undefined) {
   });
 }
 
+// ---- Deal stage rules ----
+/** Moving a deal to `stageId` needs it to have already been through every stage in `requiresStageIds`. */
+export interface StageRule {
+  stageId: string;
+  requiresStageIds: string[];
+}
+export function useStageRules() {
+  return useQuery({
+    queryKey: ['stage-rules'],
+    queryFn: async () => (await api.get<{ rules: StageRule[] }>('/stage-rules')).data.rules,
+    // An administrator is editing these; always show what is saved now.
+    staleTime: 0,
+  });
+}
 export function usePipeline() {
   return useQuery({
     queryKey: ['pipeline'],

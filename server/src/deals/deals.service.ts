@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { ReferenceDataService } from '../reference-data/reference-data.service';
 import { classifyDbError } from '../reference-data/guards';
+import { StageRulesService } from '../stage-rules/stage-rules.service';
 import { ALL_PERMISSIONS } from '../permissions/permissions';
 import { hideUnviewable } from '../permissions/visibility';
 import { CreateDealDto } from './dto/create-deal.dto';
@@ -20,12 +21,14 @@ export class DealsService {
   constructor(
     private prisma: PrismaService,
     private ref: ReferenceDataService,
+    private stageRules: StageRulesService,
   ) {}
 
   async create(dto: CreateDealDto, currentUserId: string) {
     await this.validateRefs(dto.companyId, dto.personId);
     // Default the stage from the list when the caller doesn't choose one.
     const stageId = dto.stageId ?? (await this.ref.defaultId('dealStage'));
+    await this.stageRules.assertAllowed({ targetStageId: stageId });
 
     return this.guardStage(() =>
       this.prisma.deal.create({
@@ -134,6 +137,8 @@ export class DealsService {
     if (!target) throw new BadRequestException('That deal stage does not exist');
     if (!target.isActive) throw new BadRequestException('That deal stage has been retired and cannot be chosen');
 
+    // Administrators decide which stages must come first (Settings > Advanced).
+    await this.stageRules.assertAllowed({ targetStageId: dto.stageId!, currentStageId: existing.stageId, dealId: id });
     const userName = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email || 'Unknown user';
     return this.guardStage(() =>
       this.prisma.$transaction(async (tx) => {

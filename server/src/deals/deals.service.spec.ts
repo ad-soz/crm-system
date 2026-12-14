@@ -3,11 +3,13 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { DealsService } from './deals.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReferenceDataService } from '../reference-data/reference-data.service';
+import { StageRulesService } from '../stage-rules/stage-rules.service';
 
 describe('DealsService', () => {
   let service: DealsService;
   let prisma: any;
   let ref: any;
+  let rules: any;
 
   beforeEach(async () => {
     prisma = {
@@ -27,12 +29,14 @@ describe('DealsService', () => {
       person: { findUnique: jest.fn() },
     };
     ref = { defaultId: jest.fn().mockResolvedValue('stage-lead') };
+    rules = { assertAllowed: jest.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DealsService,
         { provide: PrismaService, useValue: prisma },
         { provide: ReferenceDataService, useValue: ref },
+        { provide: StageRulesService, useValue: rules },
       ],
     }).compile();
 
@@ -51,6 +55,13 @@ describe('DealsService', () => {
     await service.create({ title: 'Deal', amount: 1000, stageId: 'stage-won' }, 'user-1');
     expect(ref.defaultId).not.toHaveBeenCalled();
     expect(prisma.deal.create.mock.calls[0][0].data.stageId).toBe('stage-won');
+  });
+
+  it('checks the stage rules before creating a deal, and creates nothing if refused', async () => {
+    rules.assertAllowed.mockRejectedValue(new BadRequestException('not allowed'));
+    await expect(service.create({ title: 'D', amount: 1, stageId: 'stage-won' }, 'user-1')).rejects.toThrow(/not allowed/);
+    expect(rules.assertAllowed).toHaveBeenCalledWith({ targetStageId: 'stage-won' });
+    expect(prisma.deal.create).not.toHaveBeenCalled();
   });
 
   it('reports a bad stage from the database as a clear message', async () => {
@@ -154,6 +165,30 @@ describe('DealsService', () => {
       prisma.dealStage.findUnique.mockResolvedValueOnce({ id: 'stage-old', isActive: false });
       await expect(service.update('1', { stageId: 'stage-old', stageComment: 'x' } as any, user)).rejects.toThrow(/retired/);
       expect(prisma.dealStageChange.create).not.toHaveBeenCalled();
+    });
+
+    it('checks the stage rules with the deal, where it is, and where it is going', async () => {
+      await service.update('1', { stageId: 'stage-qualified', stageComment: 'x' } as any, user);
+      expect(rules.assertAllowed).toHaveBeenCalledWith({
+        targetStageId: 'stage-qualified',
+        currentStageId: 'stage-lead',
+        dealId: '1',
+      });
+    });
+
+    it('changes nothing when the stage rules refuse the move', async () => {
+      rules.assertAllowed.mockRejectedValue(new BadRequestException("can't move to Won"));
+      await expect(service.update('1', { stageId: 'stage-won', stageComment: 'x' } as any, user)).rejects.toThrow(
+        /can't move to Won/,
+      );
+      expect(prisma.dealStageChange.create).not.toHaveBeenCalled();
+      expect(prisma.deal.update).not.toHaveBeenCalled();
+    });
+
+    it('does not check the rules when the stage is not changing', async () => {
+      prisma.deal.update.mockResolvedValue({ id: '1', title: 'Renamed' });
+      await service.update('1', { title: 'Renamed' } as any, user);
+      expect(rules.assertAllowed).not.toHaveBeenCalled();
     });
 
     it('refuses a move with nobody to record it against', async () => {

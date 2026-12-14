@@ -21,6 +21,7 @@ import { ReportsModule } from './reports/reports.module';
 import { AuditModule } from './audit/audit.module';
 import { AnalyseModule } from './analyse/analyse.module';
 import { SetupModule } from './setup/setup.module';
+import { StageRulesModule } from './stage-rules/stage-rules.module';
 import { crmEnvFile } from './config/local-paths';
 
 @Module({
@@ -48,6 +49,7 @@ import { crmEnvFile } from './config/local-paths';
     ReportsModule,
     AnalyseModule,
     SetupModule,
+    StageRulesModule,
   ],
   controllers: [AppController],
   providers: [],

@@ -13,6 +13,7 @@ export const ADMIN_PERMISSIONS = [
   { key: 'profiles.manage', label: 'Manage role profiles', description: 'Create, edit, and delete role profiles' },
   { key: 'appearance.manage', label: 'Organisation appearance', description: 'Set the default theme for everyone' },
   { key: 'reference.manage', label: 'Manage reference data', description: 'Edit the lists behind fields like industry, deal stage, and priority' },
+  { key: 'dealrules.manage', label: 'Manage deal stage rules', description: 'Choose which stages a deal must go through before it can move to another stage' },
   { key: 'backups.manage', label: 'Manage backups', description: 'See the database backups and make one on demand' },
   { key: 'data.import', label: 'Import CSV', description: 'Import people from a CSV file' },
   { key: 'data.export', label: 'Export CSV', description: 'Export people to a CSV file' },

@@ -19,6 +19,7 @@ const ADMIN = [
   'backups.manage',
   'datamodel.view',
   'appearance.manage',
+  'dealrules.manage',
 ];
 
 // The same shape as the real routes, with a marker in place of each page.
@@ -69,6 +70,8 @@ describe('Settings menu', () => {
       'Backups',
       'Audit log',
       'Data model',
+      'Deal stage rules',
+      'Test data',
     ]);
     for (const heading of ['You', 'Organisation', 'Advanced']) {
       expect(within(menu()).getByText(heading)).toBeInTheDocument();
