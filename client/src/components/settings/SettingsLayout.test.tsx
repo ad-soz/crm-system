@@ -67,10 +67,10 @@ describe('Settings menu', () => {
       'Users',
       'Role profiles',
       'Reference lists',
+      'Deal stage rules',
       'Backups',
       'Audit log',
       'Data model',
-      'Deal stage rules',
       'Test data',
     ]);
     for (const heading of ['You', 'Organisation', 'Advanced']) {

@@ -24,10 +24,10 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { path: 'users', label: 'Users', description: 'Invite people and reset passwords', icon: Users, group: 'Organisation', permission: 'users.manage' },
   { path: 'roles', label: 'Role profiles', description: 'What each kind of user can do', icon: ShieldCheck, group: 'Organisation', permission: 'profiles.manage' },
   { path: 'reference-data', label: 'Reference lists', description: 'Industries, stages, types, statuses, priorities', icon: ListChecks, group: 'Organisation', permission: 'reference.manage' },
+  { path: 'deal-rules', label: 'Deal stage rules', description: 'Which stages a deal must go through first', icon: GitBranch, group: 'Organisation', permission: 'dealrules.manage' },
   { path: 'backups', label: 'Backups', description: 'Saved copies of your data', icon: DatabaseBackup, group: 'Organisation', permission: 'backups.manage' },
   { path: 'audit', label: 'Audit log', description: 'Who changed what, and when', icon: History, group: 'Organisation', permission: 'audit.view' },
   { path: 'data-model', label: 'Data model', description: 'The structure of the database', icon: Database, group: 'Advanced', permission: 'datamodel.view' },
-  { path: 'deal-rules', label: 'Deal stage rules', description: 'Which stages a deal must go through first', icon: GitBranch, group: 'Advanced', permission: 'dealrules.manage' },
   { path: 'test-data', label: 'Test data', description: 'Populate database with sample data', icon: Download, group: 'Advanced', permission: 'users.manage' },
 ];
 
