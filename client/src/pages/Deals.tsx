@@ -149,27 +149,36 @@ export default function Deals() {
             <Card
               key={stage.id}
               className={cn(
-                'flex w-72 flex-shrink-0 flex-col bg-muted/20',
-                blockedReason(stage.id) && 'opacity-60',
+                'relative flex w-72 flex-shrink-0 flex-col bg-muted/20',
                 dragStage === stage.id && (blockedReason(stage.id) ? 'ring-2 ring-destructive' : 'ring-2 ring-primary'),
               )}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragStage(stage.id);
               }}
-              onDragLeave={() => setDragStage((s) => (s === stage.id ? null : s))}
+              onDragLeave={(e) => {
+                // Moving onto a card inside this column also fires a leave; that is not leaving the column.
+                if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                setDragStage((s) => (s === stage.id ? null : s));
+              }}
               onDrop={(e) => handleDrop(stage.id, e.dataTransfer.getData('text/plain'))}
             >
-              <div className="flex items-center justify-between border-b px-3 py-2">
+              <div className={cn('flex items-center justify-between border-b px-3 py-2', blockedReason(stage.id) && 'opacity-60')}>
                 <span className="text-sm font-medium">{stage.name}</span>
                 <span className="text-xs text-muted-foreground">{byStage(stage.id).length}</span>
               </div>
               {dragStage === stage.id && blockedReason(stage.id) && (
-                <p role="alert" className="border-b bg-destructive/5 px-3 py-1.5 text-xs text-destructive">
+                // Laid over the column, not part of it, so showing it never moves anything. It ignores the
+                // pointer so it cannot start or stop drag events of its own.
+                <Card
+                  flat
+                  role="alert"
+                  className="pointer-events-none absolute inset-x-2 top-12 z-10 border-destructive bg-background px-3 py-2 text-xs font-medium text-destructive shadow-md"
+                >
                   {blockedReason(stage.id)}
-                </p>
+                </Card>
               )}
-              <div className="flex-1 space-y-2 p-2 min-h-[120px]">
+              <div className={cn('min-h-[120px] flex-1 space-y-2 p-2', blockedReason(stage.id) && 'opacity-60')}>
                 {byStage(stage.id).map((d) => (
                   <Card
                     flat
@@ -195,7 +204,7 @@ export default function Deals() {
                   </Card>
                 ))}
               </div>
-              <div className="border-t px-3 py-2 text-xs font-medium text-muted-foreground">
+              <div className={cn('border-t px-3 py-2 text-xs font-medium text-muted-foreground', blockedReason(stage.id) && 'opacity-60')}>
                 Total: {formatCurrency(stageTotal(stage.id))}
               </div>
             </Card>

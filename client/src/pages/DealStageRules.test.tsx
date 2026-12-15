@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import Deals from './Deals';
@@ -80,6 +80,13 @@ function transfer() {
   };
 }
 
+/** A dragleave that says where the pointer went. jsdom's drag events ignore relatedTarget, so it is set by hand. */
+function leaveTo(from: HTMLElement, to: HTMLElement, dataTransfer: unknown) {
+  const event = createEvent.dragLeave(from, { dataTransfer });
+  Object.defineProperty(event, 'relatedTarget', { value: to });
+  return event;
+}
+
 const column = (name: string) => screen.getByText(name, { selector: 'span' }).closest('[class*="w-72"]') as HTMLElement;
 const MOVE_DIALOG = 'Move deal to another stage';
 
@@ -107,6 +114,29 @@ describe('Stage rules while moving a deal', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(REASON);
     });
 
+    it('lays the reason over the column instead of adding it to the column, so nothing moves', async () => {
+      await dragToDrop('Won');
+      const alert = await screen.findByRole('alert');
+      // Taken out of the layout (so the cards below do not shift) and ignoring the pointer (so it cannot cause drag events).
+      expect(alert).toHaveClass('absolute', 'pointer-events-none');
+      expect(column('Won')).toHaveClass('relative');
+    });
+
+    it('keeps the reason showing while the pointer moves onto something inside the column', async () => {
+      const { dataTransfer } = await dragToDrop('Won');
+      await screen.findByRole('alert');
+      const header = column('Won').querySelector('span') as HTMLElement;
+      // Browsers fire a leave on the column whenever the pointer moves onto a child; the pointer has not left.
+      fireEvent(column('Won'), leaveTo(column('Won'), header, dataTransfer));
+      expect(screen.getByRole('alert')).toHaveTextContent(REASON);
+    });
+
+    it('hides the reason when the pointer really leaves the column', async () => {
+      const { dataTransfer } = await dragToDrop('Won');
+      await screen.findByRole('alert');
+      fireEvent(column('Won'), leaveTo(column('Won'), column('Proposal'), dataTransfer));
+      await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    });
     it('says nothing while hovering over a stage that is allowed', async () => {
       await dragToDrop('Proposal');
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
