@@ -63,6 +63,13 @@ export class DealsController {
     return this.dealsService.history(id);
   }
 
+  // Which stages the deal may not move to right now, and why. Lets the screens refuse a move up front.
+  @Get(':id/stage-moves')
+  @RequirePermissions('deals.view')
+  stageMoves(@Param('id') id: string) {
+    return this.dealsService.stageMoves(id);
+  }
+
   @Patch(':id')
   @RequirePermissions('deals.edit')
   update(@Param('id') id: string, @Body() dto: UpdateDealDto, @Request() req: any) {

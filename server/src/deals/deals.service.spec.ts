@@ -203,6 +203,20 @@ describe('DealsService', () => {
     });
   });
 
+  describe('stage moves', () => {
+    it("asks the rules which stages the deal can't move to, from where it is now", async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: '1', stageId: 'stage-lead' });
+      rules.blockedMoves = jest.fn().mockResolvedValue({ 'stage-won': 'needs Proposal' });
+      expect(await service.stageMoves('1')).toEqual({ blocked: { 'stage-won': 'needs Proposal' } });
+      expect(rules.blockedMoves).toHaveBeenCalledWith('1', 'stage-lead');
+    });
+
+    it('404s for a deal that does not exist', async () => {
+      prisma.deal.findUnique.mockResolvedValue(null);
+      await expect(service.stageMoves('missing')).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('history', () => {
     it('lists a deal\'s moves newest first', async () => {
       prisma.deal.findUnique.mockResolvedValue({ id: '1' });

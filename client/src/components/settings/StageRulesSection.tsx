@@ -80,6 +80,8 @@ function RulesEditor({ stages, saved }: { stages: ReferenceValue[]; saved: Draft
     onSuccess: () => {
       setServerError(null);
       qc.invalidateQueries({ queryKey: ['stage-rules'] });
+      // Deals' allowed moves depend on these rules.
+      qc.invalidateQueries({ queryKey: ['stage-moves'] });
       toast('Deal stage rules saved');
     },
     onError: (err) => setServerError(getApiErrorMessage(err)),

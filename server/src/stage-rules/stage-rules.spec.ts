@@ -120,6 +120,45 @@ describe('StageRulesService', () => {
     expect(prisma.appSetting.upsert).not.toHaveBeenCalled();
   });
 
+  describe('blockedMoves', () => {
+    it('blocks Won for a deal that has not been through Proposal, and says why', async () => {
+      const blocked = await service.blockedMoves('d1', 'stage-lead');
+      expect(Object.keys(blocked)).toEqual(['stage-won']);
+      expect(blocked['stage-won']).toMatch(/can't move to "Won" until it has been through "Proposal"/);
+    });
+
+    it('never blocks Lost, from any stage', async () => {
+      for (const from of ['stage-lead', 'stage-qualified', 'stage-proposal', 'stage-negotiation']) {
+        expect(await service.blockedMoves('d1', from)).not.toHaveProperty('stage-lost');
+      }
+    });
+
+    it('blocks nothing once the deal has been through Proposal', async () => {
+      prisma.dealStageChange.findMany.mockResolvedValue([{ fromStageId: 'stage-lead', toStageId: 'stage-proposal' }]);
+      expect(await service.blockedMoves('d1', 'stage-negotiation')).toEqual({});
+    });
+
+    it('does not block the stage the deal is already in', async () => {
+      prisma.appSetting.findUnique.mockResolvedValue({
+        value: JSON.stringify([{ stageId: 'stage-won', requiresStageIds: ['stage-proposal'] }]),
+      });
+      expect(await service.blockedMoves('d1', 'stage-won')).toEqual({});
+    });
+
+    it('blocks nothing, and looks nothing up, when there are no rules', async () => {
+      prisma.appSetting.findUnique.mockResolvedValue({ value: '[]' });
+      expect(await service.blockedMoves('d1', 'stage-lead')).toEqual({});
+      expect(prisma.dealStageChange.findMany).not.toHaveBeenCalled();
+    });
+
+    it('gives the same answer as the check made when a move is saved', async () => {
+      const blocked = await service.blockedMoves('d1', 'stage-lead');
+      await expect(
+        service.assertAllowed({ targetStageId: 'stage-won', currentStageId: 'stage-lead', dealId: 'd1' }),
+      ).rejects.toThrow(blocked['stage-won']);
+    });
+  });
+
   describe('assertAllowed', () => {
     it("refuses Won for a deal that hasn't been through Proposal, and names the stage", async () => {
       prisma.dealStageChange.findMany.mockResolvedValue([{ fromStageId: 'stage-lead', toStageId: 'stage-qualified' }]);

@@ -150,6 +150,12 @@ export class DealsService {
     );
   }
 
+  /** The stages this deal may not move to right now, each with the reason. */
+  async stageMoves(id: string) {
+    const deal = await this.ensureExists(id);
+    return { blocked: await this.stageRules.blockedMoves(id, deal.stageId) };
+  }
+
   /** Every stage move for a deal, newest first: when, who, from, to, and why. */
   async history(id: string) {
     await this.ensureExists(id);

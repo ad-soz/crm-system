@@ -125,6 +125,22 @@ export function useStageRules() {
     staleTime: 0,
   });
 }
+/**
+ * The stages a deal may not move to right now, each with the reason (empty when
+ * nothing is ruled out). Used to refuse a move as soon as it is tried, before
+ * a comment is asked for. The server checks again when the move is saved.
+ */
+export function stageMovesQuery(dealId: string) {
+  return {
+    queryKey: ['stage-moves', dealId],
+    queryFn: async () => (await api.get<{ blocked: Record<string, string> }>(`/deals/${dealId}/stage-moves`)).data.blocked ?? {},
+    // Long enough to cover a drag and its drop, short enough that a rule change shows up quickly.
+    staleTime: 10_000,
+  };
+}
+export function useStageMoves(dealId: string | undefined) {
+  return useQuery({ ...stageMovesQuery(dealId ?? ''), enabled: !!dealId });
+}
 export function usePipeline() {
   return useQuery({
     queryKey: ['pipeline'],

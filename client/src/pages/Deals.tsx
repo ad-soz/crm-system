@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, type DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, LayoutGrid, List, Copy } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, getApiErrorMessage } from '@/lib/api';
-import { useInvalidate, useMutation, useActiveReferenceValues } from '@/hooks/queries';
+import { useInvalidate, useMutation, useActiveReferenceValues, stageMovesQuery } from '@/hooks/queries';
 import type { Deal, Paginated } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -45,6 +45,9 @@ export default function Deals() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dragStage, setDragStage] = useState<string | null>(null);
   const [duplicating, setDuplicating] = useState<Deal | null>(null);
+  // The deal being dragged, and (once known) the stages the rules rule out for it, with reasons.
+  const [drag, setDrag] = useState<{ dealId: string; blocked: Record<string, string> | null } | null>(null);
+  const qc = useQueryClient();
   const navigate = useNavigate();
   const invalidate = useInvalidate();
   const { toast } = useToast();
@@ -74,7 +77,7 @@ export default function Deals() {
     mutationFn: ({ id, stageId, stageComment }: { id: string; stageId: string; stageComment: string }) =>
       api.patch(`/deals/${id}`, { stageId, stageComment }),
     onSuccess: () => {
-      invalidate(['deals', 'pipeline', 'dashboard', 'deal', 'deal-history']);
+      invalidate(['deals', 'pipeline', 'dashboard', 'deal', 'deal-history', 'stage-moves']);
       setPending(null);
       setMoveError(null);
       toast('Deal moved');
@@ -90,13 +93,36 @@ export default function Deals() {
   const byStage = (stageId: string) => deals.filter((d) => d.stageId === stageId);
   const stageTotal = (stageId: string) => byStage(stageId).reduce((sum, d) => sum + d.amount, 0);
 
-  const handleDrop = (stageId: string, dealId: string) => {
-    const deal = deals.find((d) => d.id === dealId);
-    if (deal && deal.stageId !== stageId && can('deals.edit')) {
-      setMoveError(null);
-      setPending({ deal, toStageId: stageId });
-    }
+  const blockedReason = (stageId: string) => drag?.blocked?.[stageId];
+
+  const startDrag = (e: DragEvent, dealId: string) => {
+    e.dataTransfer.setData('text/plain', dealId);
+    setDrag({ dealId, blocked: null });
+    // Find out now which stages the rules rule out, so the board can say so while dragging.
+    qc.fetchQuery(stageMovesQuery(dealId)).then(
+      (blocked) => setDrag((cur) => (cur?.dealId === dealId ? { dealId, blocked } : cur)),
+      () => undefined,
+    );
+  };
+
+  const handleDrop = async (stageId: string, dealId: string) => {
     setDragStage(null);
+    setDrag(null);
+    const deal = deals.find((d) => d.id === dealId);
+    if (!deal || deal.stageId === stageId || !can('deals.edit')) return;
+    // Refuse a move the stage rules forbid now, before asking for a comment.
+    let blocked: Record<string, string> = {};
+    try {
+      blocked = await qc.fetchQuery(stageMovesQuery(deal.id));
+    } catch {
+      // The server checks the rules again when the move is saved.
+    }
+    if (blocked[stageId]) {
+      toast(blocked[stageId], 'error');
+      return;
+    }
+    setMoveError(null);
+    setPending({ deal, toStageId: stageId });
   };
 
   return (
@@ -122,7 +148,11 @@ export default function Deals() {
           {stages.map((stage) => (
             <Card
               key={stage.id}
-              className={cn('flex w-72 flex-shrink-0 flex-col bg-muted/20', dragStage === stage.id && 'ring-2 ring-primary')}
+              className={cn(
+                'flex w-72 flex-shrink-0 flex-col bg-muted/20',
+                blockedReason(stage.id) && 'opacity-60',
+                dragStage === stage.id && (blockedReason(stage.id) ? 'ring-2 ring-destructive' : 'ring-2 ring-primary'),
+              )}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragStage(stage.id);
@@ -134,13 +164,22 @@ export default function Deals() {
                 <span className="text-sm font-medium">{stage.name}</span>
                 <span className="text-xs text-muted-foreground">{byStage(stage.id).length}</span>
               </div>
+              {dragStage === stage.id && blockedReason(stage.id) && (
+                <p role="alert" className="border-b bg-destructive/5 px-3 py-1.5 text-xs text-destructive">
+                  {blockedReason(stage.id)}
+                </p>
+              )}
               <div className="flex-1 space-y-2 p-2 min-h-[120px]">
                 {byStage(stage.id).map((d) => (
                   <Card
                     flat
                     key={d.id}
                     draggable={can('deals.edit')}
-                    onDragStart={(e) => e.dataTransfer.setData('text/plain', d.id)}
+                    onDragStart={(e) => startDrag(e, d.id)}
+                    onDragEnd={() => {
+                      setDrag(null);
+                      setDragStage(null);
+                    }}
                     onClick={() => navigate(`/deals/${d.id}`)}
                     className="cursor-pointer bg-background p-3 shadow-sm hover:shadow"
                   >

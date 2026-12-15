@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Copy, Pencil, Trash2, Plus } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api';
-import { useDeal, useInvalidate, useMutation, useActiveReferenceValues } from '@/hooks/queries';
+import { useDeal, useInvalidate, useMutation, useActiveReferenceValues, useStageMoves } from '@/hooks/queries';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -35,11 +35,14 @@ export default function DealDetail() {
 
   const { data: deal, isLoading, isError } = useDeal(id);
   const { values: stages } = useActiveReferenceValues('deal-stages');
+  // Stages the rules rule out for this deal, with reasons, so a move is refused before a comment is asked for.
+  const { data: stageMoves } = useStageMoves(id);
+  const blocked = stageMoves ?? {};
 
   const updateMutation = useMutation({
     mutationFn: (values: Partial<DealFormValues>) => api.patch(`/deals/${id}`, cleanup(values)),
     onSuccess: () => {
-      invalidate(['deal', 'deals', 'pipeline', 'dashboard', 'deal-history']);
+      invalidate(['deal', 'deals', 'pipeline', 'dashboard', 'deal-history', 'stage-moves']);
       setEditOpen(false);
       toast('Deal updated');
     },
@@ -53,7 +56,7 @@ export default function DealDetail() {
     mutationFn: ({ stageId, stageComment }: { stageId: string; stageComment: string }) =>
       api.patch(`/deals/${id}`, { stageId, stageComment }),
     onSuccess: () => {
-      invalidate(['deal', 'deals', 'pipeline', 'dashboard', 'deal-history']);
+      invalidate(['deal', 'deals', 'pipeline', 'dashboard', 'deal-history', 'stage-moves']);
       setTargetStageId(null);
       setMoveError(null);
       toast('Deal moved');
@@ -141,8 +144,15 @@ export default function DealDetail() {
                 size="sm"
                 variant={deal.stageId === s.id ? 'default' : 'outline'}
                 disabled={!can('deals.edit')}
+                aria-disabled={!!blocked[s.id]}
+                title={blocked[s.id]}
+                className={blocked[s.id] ? 'opacity-50' : undefined}
                 onClick={() => {
                   if (deal.stageId === s.id) return;
+                  if (blocked[s.id]) {
+                    toast(blocked[s.id], 'error');
+                    return;
+                  }
                   setMoveError(null);
                   setTargetStageId(s.id);
                 }}
