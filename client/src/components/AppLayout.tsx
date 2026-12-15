@@ -16,6 +16,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { GlobalSearch } from '@/components/GlobalSearch';
+import { useOrgName } from '@/lib/orgName';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -30,6 +31,7 @@ const navItems = [
 
 export function AppLayout() {
   const { can } = usePermissions();
+  const orgName = useOrgName();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const visibleItems = navItems.filter((item) => !item.permission || can(item.permission));
 
@@ -37,7 +39,7 @@ export function AppLayout() {
     <div className="flex h-screen overflow-hidden">
       {/* Desktop sidebar */}
       <aside className="hidden w-60 flex-col border-r bg-muted/20 md:flex">
-        <div className="flex h-14 items-center border-b px-6 font-semibold">CRM System</div>
+        <div className="flex h-14 items-center border-b px-6 font-semibold">{orgName}</div>
         <nav className="flex-1 space-y-1 p-3">
           {visibleItems.map((item) => (
             <NavLink
@@ -73,7 +75,7 @@ export function AppLayout() {
         )}
       >
         <div className="flex h-14 items-center justify-between border-b px-6 font-semibold">
-          CRM System
+          {orgName}
           <Button
             variant="ghost"
             size="icon"

@@ -9,6 +9,8 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: currentUser, logout: vi.fn() }),
 }));
 vi.mock('@/components/GlobalSearch', () => ({ GlobalSearch: () => <div /> }));
+// The layout asks for the organisation name; these tests are about the menu.
+vi.mock('@/lib/api', () => ({ api: { get: vi.fn().mockResolvedValue({ data: { name: 'CRM System' } }) } }));
 
 const userWith = (permissions: string[]) => ({
   id: 'u1',

@@ -64,6 +64,7 @@ describe('Settings menu', () => {
     expect(within(menu()).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'My details',
       'Appearance',
+      'Organisation name',
       'Users',
       'Role profiles',
       'Reference lists',

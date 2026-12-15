@@ -25,6 +25,7 @@ import { BackupsSection } from '@/components/backups/BackupsSection';
 import { AuditSection } from '@/components/audit/AuditSection';
 import { TestDataSection } from '@/components/settings/TestDataSection';
 import { StageRulesSection } from '@/components/settings/StageRulesSection';
+import { OrganisationNameSection } from '@/components/settings/OrganisationNameSection';
 import ReferenceData from '@/pages/ReferenceData';
 import DataModel from '@/pages/DataModel';
 import Account from '@/pages/Account';
@@ -68,7 +69,8 @@ function App() {
                   <Route index element={<Navigate to="profile" replace />} />
                   <Route path="profile" element={<MyDetailsSection />} />
                   <Route path="appearance" element={<AppearanceSection />} />
-                  <Route path="users" element={<RequirePermission permission="users.manage"><UsersSection /></RequirePermission>} />
+                  <Route path="organisation" element={<RequirePermission permission="appearance.manage"><OrganisationNameSection /></RequirePermission>} />
+              <Route path="users" element={<RequirePermission permission="users.manage"><UsersSection /></RequirePermission>} />
                   <Route path="roles" element={<RequirePermission permission="profiles.manage"><RoleProfilesSection /></RequirePermission>} />
                   <Route path="reference-data" element={<RequirePermission permission="reference.manage"><ReferenceData /></RequirePermission>} />
                   <Route path="backups" element={<RequirePermission permission="backups.manage"><BackupsSection /></RequirePermission>} />
