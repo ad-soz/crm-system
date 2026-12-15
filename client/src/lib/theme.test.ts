@@ -8,6 +8,7 @@ import {
   computeVars,
   contrastRatio,
   contrastWarnings,
+  primaryFor,
   glowShadow,
   hexToHsl,
   hslToHex,
@@ -149,5 +150,19 @@ describe('applyTheme', () => {
   it('uses a custom colour in both modes', () => {
     const theme = resolveTheme({ primary: '#2563eb' });
     expect(computeVars(theme, false)['--primary']).toBe(computeVars(theme, true)['--primary']);
+  });
+});
+
+describe('Teal preset', () => {
+  it('is offered, with its own light and dark accent', () => {
+    expect(PRESETS.teal.label).toBe('Teal');
+    expect(PRESETS.teal.light).not.toBe(PRESETS.teal.dark);
+  });
+
+  it('applies as the accent colour', () => {
+    const theme = resolveTheme({ preset: 'teal', mode: 'light' });
+    expect(theme.preset).toBe('teal');
+    expect(primaryFor(theme, false)).toBe(PRESETS.teal.light);
+    expect(primaryFor(theme, true)).toBe(PRESETS.teal.dark);
   });
 });

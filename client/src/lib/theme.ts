@@ -5,7 +5,7 @@
 // Allowed values must stay in sync with server/src/appearance/appearance.constants.ts.
 
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type PresetId = 'slate' | 'blue' | 'green' | 'violet' | 'rose' | 'orange';
+export type PresetId = 'slate' | 'blue' | 'green' | 'teal' | 'violet' | 'rose' | 'orange';
 export type FontId = 'system' | 'humanist' | 'geometric' | 'serif' | 'rounded' | 'mono';
 export type FontSizeId = 'sm' | 'md' | 'lg';
 export type GlowId = 'none' | 'light' | 'medium' | 'full' | 'too-much';
@@ -39,6 +39,7 @@ export const PRESETS: Record<PresetId, { label: string; light: string; dark: str
   slate: { label: 'Slate', light: '222.2 47.4% 11.2%', dark: '210 40% 98%' },
   blue: { label: 'Blue', light: '221.2 83.2% 53.3%', dark: '217.2 91.2% 59.8%' },
   green: { label: 'Green', light: '142.1 76.2% 36.3%', dark: '142.1 70.6% 45.3%' },
+  teal: { label: 'Teal', light: '174.7 83.9% 31.6%', dark: '172.5 66% 50.4%' },
   violet: { label: 'Violet', light: '262.1 83.3% 57.8%', dark: '263.4 70% 65%' },
   rose: { label: 'Rose', light: '346.8 77.2% 45%', dark: '346.8 77.2% 59.8%' },
   orange: { label: 'Orange', light: '21 90% 40%', dark: '20.5 90.2% 55%' },
