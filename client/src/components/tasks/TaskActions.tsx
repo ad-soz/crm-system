@@ -5,14 +5,16 @@ import { useInvalidate, useMutation } from '@/hooks/queries';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Notice } from '@/components/ui/notice';
+import { QuickNoteButton, personName } from '@/components/contacts/QuickNote';
 import { TaskForm, toTaskChanges, type TaskFormValues } from '@/components/forms/TaskForm';
 import { useToast } from '@/context/ToastContext';
 import { usePermissions } from '@/hooks/usePermissions';
 import type { Task } from '@/types';
 
 /**
- * Edit and Delete for one task. Used wherever a task is listed, so every page
+ * Add note, Edit and Delete for one task. Used wherever a task is listed, so every page
  * offers them the same way, and each button appears only to people allowed to use it.
+ * A note is saved against the task's deal and person, and their company.
  */
 export function TaskActions({ task }: { task: Task }) {
   const [editing, setEditing] = useState(false);
@@ -45,11 +47,21 @@ export function TaskActions({ task }: { task: Task }) {
 
   const canEdit = can('tasks.edit');
   const canDelete = can('tasks.delete');
-  if (!canEdit && !canDelete) return null;
+  const canNote = can('contacts.create') && !!(task.dealId || task.personId);
+  if (!canEdit && !canDelete && !canNote) return null;
 
   return (
     <>
       <span className="inline-flex items-center">
+        <QuickNoteButton
+          compact
+          title={task.title}
+          target={{
+            dealId: task.dealId,
+            personId: task.personId,
+            labels: [task.deal?.title, personName(task.person), task.person?.company?.name ?? task.deal?.company?.name],
+          }}
+        />
         {canEdit && (
           <Button
             size="icon"

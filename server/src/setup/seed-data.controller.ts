@@ -279,6 +279,7 @@ export class SeedDataController {
               description: a.description,
               personId: a.person.id,
               dealId: a.deal.id,
+              companyId: a.deal.companyId ?? a.person.companyId,
               userId: a.user.id,
             },
           })

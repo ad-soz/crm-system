@@ -80,6 +80,7 @@ export default function Contacts() {
                     <p className="mt-1 text-xs text-muted-foreground">
                       {a.person && <Link to={`/people/${a.person.id}`} className="hover:underline">{a.person.firstName} {a.person.lastName}</Link>}
                       {a.deal && <Link to={`/deals/${a.deal.id}`} className="hover:underline">{a.person ? ' · ' : ''}{a.deal.title}</Link>}
+                      {a.company && <Link to={`/companies/${a.company.id}`} className="hover:underline">{a.person || a.deal ? ' · ' : ''}{a.company.name}</Link>}
                       {a.user && ` · ${a.user.firstName} ${a.user.lastName}`}
                       {` · ${formatDate(a.createdAt)}`}
                     </p>

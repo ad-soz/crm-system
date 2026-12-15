@@ -16,7 +16,7 @@ export class ContactsService {
     if (!dto.personId && !dto.dealId) {
       throw new BadRequestException('At least one of personId or dealId is required');
     }
-    await this.validateRefs(dto.personId, dto.dealId);
+    const links = await this.resolveLinks(dto.personId, dto.dealId);
     const typeId = dto.typeId ?? (await this.ref.defaultId('contactType'));
 
     return this.guardType(() =>
@@ -25,8 +25,9 @@ export class ContactsService {
           typeId,
           subject: dto.subject,
           description: dto.description,
-          personId: dto.personId,
-          dealId: dto.dealId,
+          personId: links.personId,
+          dealId: links.dealId,
+          companyId: links.companyId,
           userId: currentUserId,
         },
         include: this.include,
@@ -96,21 +97,37 @@ export class ContactsService {
     return contact;
   }
 
-  private async validateRefs(personId?: string, dealId?: string) {
-    if (personId) {
-      const person = await this.prisma.person.findUnique({ where: { id: personId } });
-      if (!person) throw new BadRequestException('Referenced person does not exist');
-    }
+  /**
+   * Work out who and what a contact is about. A contact logged on a deal is also
+   * about the deal's person and company, so a note made from a deal (or from a task
+   * that has one) is found on all three. The company is always worked out here, never
+   * taken from the caller, so it cannot disagree with the deal or person it sits beside:
+   * the deal's company, or failing that the person's.
+   */
+  private async resolveLinks(personId?: string, dealId?: string) {
+    let deal: { personId: string | null; companyId: string | null } | null = null;
     if (dealId) {
-      const deal = await this.prisma.deal.findUnique({ where: { id: dealId } });
+      deal = await this.prisma.deal.findUnique({ where: { id: dealId } });
       if (!deal) throw new BadRequestException('Referenced deal does not exist');
     }
+    const resolvedPersonId = personId ?? deal?.personId ?? undefined;
+    let person: { companyId: string | null } | null = null;
+    if (resolvedPersonId) {
+      person = await this.prisma.person.findUnique({ where: { id: resolvedPersonId } });
+      if (!person && personId) throw new BadRequestException('Referenced person does not exist');
+    }
+    return {
+      personId: person ? resolvedPersonId : undefined,
+      dealId,
+      companyId: deal?.companyId ?? person?.companyId ?? undefined,
+    };
   }
 
   private include = {
     type: true,
     person: { select: { id: true, firstName: true, lastName: true } },
     deal: { select: { id: true, title: true } },
+    company: { select: { id: true, name: true } },
     user: { select: { id: true, firstName: true, lastName: true } },
   };
 }

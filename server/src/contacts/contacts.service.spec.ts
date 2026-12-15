@@ -55,6 +55,66 @@ describe('ContactsService', () => {
     await expect(service.create({ subject: 'Orphan' }, 'user-1')).rejects.toThrow(BadRequestException);
   });
 
+  describe('who and what a contact is about', () => {
+    const data = () => prisma.contact.create.mock.calls[0][0].data;
+
+    beforeEach(() => {
+      prisma.contact.create.mockResolvedValue({ id: '1' });
+    });
+
+    it('logs a contact made from a deal against the deal, its person and its company', async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: 'co1' });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', companyId: 'co-other' });
+      await service.create({ subject: 'Note', dealId: 'd1' }, 'user-1');
+      // The deal's company wins over the person's.
+      expect(data()).toMatchObject({ dealId: 'd1', personId: 'p1', companyId: 'co1', userId: 'user-1' });
+    });
+
+    it("uses the person's company when the deal has none", async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: null });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', companyId: 'co2' });
+      await service.create({ subject: 'Note', dealId: 'd1' }, 'user-1');
+      expect(data()).toMatchObject({ dealId: 'd1', personId: 'p1', companyId: 'co2' });
+    });
+
+    it('keeps the person the caller names, and still takes the company from the deal', async () => {
+      // A task about a deal can name a different person than the deal's own.
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: 'co1' });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p9', companyId: 'co1' });
+      await service.create({ subject: 'Note', dealId: 'd1', personId: 'p9' }, 'user-1');
+      expect(prisma.person.findUnique).toHaveBeenCalledWith({ where: { id: 'p9' } });
+      expect(data()).toMatchObject({ dealId: 'd1', personId: 'p9', companyId: 'co1' });
+    });
+
+    it("logs a contact about a person alone against that person's company", async () => {
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', companyId: 'co3' });
+      await service.create({ subject: 'Note', personId: 'p1' }, 'user-1');
+      expect(data()).toMatchObject({ personId: 'p1', companyId: 'co3' });
+      expect(data().dealId).toBeUndefined();
+    });
+
+    it('leaves the company empty when neither the deal nor the person has one', async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: null, companyId: null });
+      await service.create({ subject: 'Note', dealId: 'd1' }, 'user-1');
+      expect(data().companyId).toBeUndefined();
+      expect(data().personId).toBeUndefined();
+      expect(prisma.person.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('refuses a deal that does not exist, and a person that does not exist', async () => {
+      prisma.deal.findUnique.mockResolvedValue(null);
+      await expect(service.create({ subject: 'Note', dealId: 'nope' }, 'user-1')).rejects.toThrow(/deal does not exist/);
+      prisma.person.findUnique.mockResolvedValue(null);
+      await expect(service.create({ subject: 'Note', personId: 'nope' }, 'user-1')).rejects.toThrow(/person does not exist/);
+      expect(prisma.contact.create).not.toHaveBeenCalled();
+    });
+
+    it('returns the company with the contact, so the screen can say where it was logged', async () => {
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', companyId: 'co3' });
+      await service.create({ subject: 'Note', personId: 'p1' }, 'user-1');
+      expect(prisma.contact.create.mock.calls[0][0].include.company).toEqual({ select: { id: true, name: true } });
+    });
+  });
   it('filters by type id', async () => {
     prisma.contact.findMany.mockResolvedValue([]);
     prisma.contact.count.mockResolvedValue(0);

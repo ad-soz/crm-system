@@ -159,8 +159,8 @@ export class TasksService {
   private include = {
     status: true,
     priority: true,
-    person: { select: { id: true, firstName: true, lastName: true } },
-    deal: { select: { id: true, title: true } },
+    person: { select: { id: true, firstName: true, lastName: true, company: { select: { id: true, name: true } } } },
+    deal: { select: { id: true, title: true, company: { select: { id: true, name: true } } } },
     contact: { select: { id: true, subject: true, createdAt: true, type: { select: { id: true, name: true } } } },
     assignee: { select: { id: true, firstName: true, lastName: true, email: true } },
   };

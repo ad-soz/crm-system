@@ -14,6 +14,7 @@ import { DuplicateDealDialog } from '@/components/deals/DuplicateDealDialog';
 import { ContactForm, type ContactFormValues } from '@/components/forms/ContactForm';
 import { TaskForm, type TaskFormValues } from '@/components/forms/TaskForm';
 import { RecordHistory } from '@/components/audit/RecordHistory';
+import { QuickNoteButton, personName } from '@/components/contacts/QuickNote';
 import { FollowUpButton } from '@/components/tasks/FollowUpButton';
 import { TaskListItem } from '@/components/tasks/TaskListItem';
 import { ContactIcon } from '@/lib/display';
@@ -110,6 +111,8 @@ export default function DealDetail() {
           <p className="text-sm text-muted-foreground">{formatCurrency(deal.amount)}</p>
         </div>
         <div className="flex gap-2">
+          {/* Saved against this deal, its person and its company. */}
+          <QuickNoteButton target={{ dealId: deal.id, labels: [deal.title, personName(deal.person), deal.company?.name] }} />
           {can('deals.edit') && (
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               <Pencil className="h-4 w-4" /> Edit

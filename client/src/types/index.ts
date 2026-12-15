@@ -183,9 +183,12 @@ export interface Contact {
   description?: string | null;
   personId?: string | null;
   dealId?: string | null;
+  /** The company the contact was about (the deal's company, or the person's). Set by the server. */
+  companyId?: string | null;
   userId?: string | null;
   person?: Partial<Person> | null;
   deal?: Partial<Deal> | null;
+  company?: Partial<Company> | null;
   user?: Partial<User> | null;
   createdAt: string;
 }

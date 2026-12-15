@@ -45,6 +45,7 @@ model Company {
   updatedAt DateTime @updatedAt
   people Person[] @relation("CompanyToPerson")
   deals Deal[] @relation("CompanyToDeal")
+  contacts Contact[] @relation("CompanyToContact")
   industries CompanyIndustry[] @relation("CompanyToCompanyIndustry")
 
   @@map("companies")
@@ -114,13 +115,16 @@ model Contact {
   createdAt DateTime @default(now())
   personId String? @map("person_id")
   dealId String? @map("deal_id")
+  companyId String? @map("company_id")
   userId String? @map("user_id")
   tasks Task[] @relation("ContactToTask")
   type ContactType @relation("ContactToContactType", fields: [typeId], references: [id], onDelete: Restrict)
   person Person? @relation("ContactToPerson", fields: [personId], references: [id], onDelete: SetNull)
   deal Deal? @relation("ContactToDeal", fields: [dealId], references: [id], onDelete: SetNull)
+  company Company? @relation("CompanyToContact", fields: [companyId], references: [id], onDelete: SetNull)
   user User? @relation("ContactToUser", fields: [userId], references: [id], onDelete: SetNull)
 
+  @@index([companyId])
   @@map("contacts")
 }
 
