@@ -1,39 +1,19 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useState } from 'react';
-import {
-  LayoutDashboard,
-  Users,
-  Building2,
-  Handshake,
-  CheckSquare,
-  Contact,
-  BarChart3,
-  Settings,
-  Menu,
-  X,
-} from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { GlobalSearch } from '@/components/GlobalSearch';
-import { useOrgName } from '@/lib/orgName';
-
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/people', label: 'People', icon: Users, permission: 'people.view' },
-  { to: '/companies', label: 'Companies', icon: Building2, permission: 'companies.view' },
-  { to: '/deals', label: 'Deals', icon: Handshake, permission: 'deals.view' },
-  { to: '/reports', label: 'Reports', icon: BarChart3, permission: 'deals.view' },
-  { to: '/tasks', label: 'Tasks', icon: CheckSquare, permission: 'tasks.view' },
-  { to: '/contacts', label: 'Contacts', icon: Contact, permission: 'contacts.view' },
-  { to: '/settings', label: 'Settings', icon: Settings },
-];
+import { NAV_ITEMS } from '@/components/navItems';
+import { orderNavItems, useNavOrder, useOrgName } from '@/lib/navigation';
 
 export function AppLayout() {
   const { can } = usePermissions();
   const orgName = useOrgName();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const visibleItems = navItems.filter((item) => !item.permission || can(item.permission));
+  const navOrder = useNavOrder();
+  const visibleItems = orderNavItems(NAV_ITEMS.filter((item) => !item.permission || can(item.permission)), navOrder);
 
   return (
     <div className="flex h-screen overflow-hidden">

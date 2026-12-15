@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
 import { BrandingService } from './branding.service';
-import { SetOrgNameDto } from './dto/set-org-name.dto';
+import { SetBrandingDto } from './dto/set-branding.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../permissions/permissions.guard';
 import { RequirePermissions } from '../permissions/require-permissions.decorator';
@@ -9,16 +9,16 @@ import { RequirePermissions } from '../permissions/require-permissions.decorator
 export class BrandingController {
   constructor(private readonly branding: BrandingService) {}
 
-  // Public, like the organisation theme: it is only the name shown in the page header.
+  // Public, like the organisation theme: it is only the name and menu order shown in the page frame.
   @Get()
-  async get() {
-    return { name: await this.branding.getName() };
+  get() {
+    return this.branding.get();
   }
 
   @Put()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions('appearance.manage')
-  async set(@Body() dto: SetOrgNameDto) {
-    return { name: await this.branding.setName(dto.name) };
+  set(@Body() dto: SetBrandingDto) {
+    return this.branding.update(dto);
   }
 }

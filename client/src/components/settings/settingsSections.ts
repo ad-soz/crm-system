@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Building2, Database, DatabaseBackup, GitBranch, History, ListChecks, Palette, ShieldCheck, User, Users, Download } from 'lucide-react';
+import { Database, DatabaseBackup, GitBranch, History, ListChecks, Palette, PanelLeft, ShieldCheck, User, Users, Download } from 'lucide-react';
 
 /**
  * Every page under Settings, in one place. The menu is built from this, so
@@ -21,7 +21,7 @@ export const SETTINGS_GROUPS = ['You', 'Organisation', 'Advanced'] as const;
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   { path: 'profile', label: 'My details', description: 'Your name, email and password', icon: User, group: 'You' },
   { path: 'appearance', label: 'Appearance', description: 'Colours, font and layout style', icon: Palette, group: 'You' },
-  { path: 'organisation', label: 'Organisation name', description: 'The name shown at the top left of every screen', icon: Building2, group: 'Organisation', permission: 'appearance.manage' },
+  { path: 'navigation', label: 'Navigation', description: 'The name and order of the left-hand menu', icon: PanelLeft, group: 'Organisation', permission: 'appearance.manage' },
   { path: 'users', label: 'Users', description: 'Invite people and reset passwords', icon: Users, group: 'Organisation', permission: 'users.manage' },
   { path: 'roles', label: 'Role profiles', description: 'What each kind of user can do', icon: ShieldCheck, group: 'Organisation', permission: 'profiles.manage' },
   { path: 'reference-data', label: 'Reference lists', description: 'Industries, stages, types, statuses, priorities', icon: ListChecks, group: 'Organisation', permission: 'reference.manage' },

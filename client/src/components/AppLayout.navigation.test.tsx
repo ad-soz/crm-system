@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { render, screen, waitFor, act, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
-import { resetOrgNameForTests, setOrgName } from '@/lib/orgName';
+import { resetNavigationForTests, setNavOrder, setOrgName } from '@/lib/navigation';
 
 const get = vi.fn();
 vi.mock('@/lib/api', () => ({ api: { get: (...a: unknown[]) => get(...a) } }));
@@ -21,7 +21,7 @@ const show = () =>
 describe('the name at the top left', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetOrgNameForTests();
+    resetNavigationForTests();
     document.title = 'CRM System';
   });
 
@@ -62,5 +62,49 @@ describe('the name at the top left', () => {
     show();
     await waitFor(() => expect(get).toHaveBeenCalled());
     expect(get).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the order of the menu', () => {
+  const labels = () => within(screen.getAllByRole('navigation')[0]).getAllByRole('link').map((a) => a.textContent);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetNavigationForTests();
+  });
+
+  it('follows the saved order', async () => {
+    // Items the order does not mention (here Dashboard) go last.
+    get.mockResolvedValue({ data: { name: 'CRM System', navOrder: ['settings'] } });
+    show();
+    await waitFor(() => expect(labels()).toEqual(['Settings', 'Dashboard']));
+  });
+
+  it('uses the default order when none is saved', async () => {
+    get.mockResolvedValue({ data: { name: 'CRM System', navOrder: [] } });
+    show();
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(labels()).toEqual(['Dashboard', 'Settings']);
+  });
+
+  it('keeps the default order if the order cannot be loaded', async () => {
+    get.mockRejectedValue(new Error('offline'));
+    show();
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(labels()).toEqual(['Dashboard', 'Settings']);
+  });
+
+  it('reorders straight away when a new order is saved in Settings', async () => {
+    get.mockResolvedValue({ data: { name: 'CRM System', navOrder: [] } });
+    show();
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    act(() => setNavOrder(['settings', 'dashboard']));
+    expect(labels()).toEqual(['Settings', 'Dashboard']);
+  });
+
+  it('only orders what the person can see: a saved order never reveals an item they have no access to', async () => {
+    get.mockResolvedValue({ data: { name: 'CRM System', navOrder: ['deals', 'people', 'settings', 'dashboard'] } });
+    show();
+    await waitFor(() => expect(labels()).toEqual(['Settings', 'Dashboard']));
   });
 });
