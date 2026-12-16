@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { AppearanceSection } from './AppearanceSection';
 
 let permissions: string[] = [];
@@ -42,11 +41,17 @@ describe('AppearanceSection (Settings card)', () => {
     expect(screen.queryByRole('button', { name: 'Organisation default' })).not.toBeInTheDocument();
   });
 
-  it('adds the organisation default tab for people who can manage appearance', async () => {
+  it('has no organisation default, even for people who can manage it: that is set under Settings > Organisation', () => {
     permissions = ['appearance.manage'];
     render(<AppearanceSection />);
-    expect(screen.getByRole('button', { name: 'My appearance' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Organisation default' }));
-    expect(screen.getByRole('group', { name: 'Glow' })).toBeInTheDocument();
+    expect(screen.getByText('My appearance')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Organisation default' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Organisation default')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  it('always previews the person\'s own draft while the page is open', () => {
+    render(<AppearanceSection />);
+    expect(setPreview).toHaveBeenCalledWith(expect.objectContaining({ mode: expect.any(String) }));
   });
 });

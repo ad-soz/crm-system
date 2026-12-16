@@ -11,6 +11,16 @@ vi.mock('@/lib/api', () => ({
   getApiErrorMessage: (e: any) => e?.message ?? 'Something went wrong',
 }));
 vi.mock('@/context/ToastContext', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+const themeContext = vi.hoisted(() => ({
+  org: null,
+  mine: null,
+  setPreview: () => {},
+  saveMine: async () => {},
+  clearMine: async () => {},
+  saveOrg: async () => {},
+  clearOrg: async () => {},
+}));
+vi.mock('@/context/ThemeContext', () => ({ useTheme: () => themeContext }));
 
 const nameCard = () => within(screen.getByRole('region', { name: 'Organisation name' }));
 const orderCard = () => within(screen.getByRole('region', { name: 'Menu order' }));
@@ -200,5 +210,19 @@ describe('NavigationSection: menu order', () => {
     await userEvent.type(screen.getByLabelText('Name'), 'Acme');
     await userEvent.click(nameCard().getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(put).toHaveBeenCalledWith('/branding', { name: 'Acme' }));
+  });
+});
+
+describe('NavigationSection: layout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetNavigationForTests();
+    get.mockResolvedValue({ data: { name: 'CRM System', navOrder: [] } });
+  });
+
+  it('puts the organisation appearance between the name and the menu order', () => {
+    render(<NavigationSection />);
+    const cards = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'));
+    expect(cards).toEqual(['Organisation name', 'Organisation appearance', 'Menu order']);
   });
 });

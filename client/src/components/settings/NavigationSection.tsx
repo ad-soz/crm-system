@@ -4,6 +4,7 @@ import { api, getApiErrorMessage } from '@/lib/api';
 import { useToast } from '@/context/ToastContext';
 import { DEFAULT_ORG_NAME, orderNavItems, setNavigation, useNavOrder, useOrgName } from '@/lib/navigation';
 import { NAV_ITEMS } from '@/components/navItems';
+import { OrganisationAppearanceCard } from '@/components/appearance/OrganisationAppearanceCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,13 +16,14 @@ export const MAX_ORG_NAME = 60;
 type Saved = { name: string; navOrder: string[] };
 
 /**
- * Settings > Organisation > Navigation. What an administrator controls about
- * the left-hand menu: the name shown at the top, and the order of its items.
+ * Settings > Organisation > Navigation. What an administrator sets for everyone:
+ * the name shown at the top, the default look, and the order of the menu items.
  */
 export function NavigationSection() {
   return (
     <div className="space-y-6">
       <NameCard />
+      <OrganisationAppearanceCard />
       <MenuOrderCard />
     </div>
   );

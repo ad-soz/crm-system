@@ -21,7 +21,7 @@ export const SETTINGS_GROUPS = ['You', 'Organisation', 'Advanced'] as const;
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   { path: 'profile', label: 'My details', description: 'Your name, email and password', icon: User, group: 'You' },
   { path: 'appearance', label: 'Appearance', description: 'Colours, font and layout style', icon: Palette, group: 'You' },
-  { path: 'navigation', label: 'Navigation', description: 'The name and order of the left-hand menu', icon: PanelLeft, group: 'Organisation', permission: 'appearance.manage' },
+  { path: 'navigation', label: 'Navigation', description: 'Name, default look and menu order', icon: PanelLeft, group: 'Organisation', permission: 'appearance.manage' },
   { path: 'users', label: 'Users', description: 'Invite people and reset passwords', icon: Users, group: 'Organisation', permission: 'users.manage' },
   { path: 'roles', label: 'Role profiles', description: 'What each kind of user can do', icon: ShieldCheck, group: 'Organisation', permission: 'profiles.manage' },
   { path: 'reference-data', label: 'Reference lists', description: 'Industries, stages, types, statuses, priorities', icon: ListChecks, group: 'Organisation', permission: 'reference.manage' },
