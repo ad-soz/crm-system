@@ -3,12 +3,15 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { existsSync } from 'fs';
 import { join, resolve } from 'path';
+import compression from 'compression';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix('api');
   app.disable('x-powered-by');
+  // Shrink text responses (the app's script, styles and the API's JSON) on the way to the browser.
+  app.use(compression());
   app.enableCors({
     origin: process.env.NODE_ENV === 'production'
       ? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',') : [])

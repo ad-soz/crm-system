@@ -16,19 +16,23 @@ import type {
 } from '@/types';
 
 // ---- Dashboard ----
+// Each page's first request is defined once, here, so that the page and the menu's
+// "warm up on hover" ask for exactly the same thing and share one cache entry.
+export const dashboardQuery = () => ({
+  queryKey: ['dashboard'] as const,
+  queryFn: async () => (await api.get<DashboardSummary>('/dashboard')).data,
+});
 export function useDashboard() {
-  return useQuery({
-    queryKey: ['dashboard'],
-    queryFn: async () => (await api.get<DashboardSummary>('/dashboard')).data,
-  });
+  return useQuery(dashboardQuery());
 }
 
 // ---- Companies ----
+export const companiesQuery = (params: { page?: number; search?: string } = {}) => ({
+  queryKey: ['companies', params] as const,
+  queryFn: async () => (await api.get<Paginated<Company>>('/companies', { params })).data,
+});
 export function useCompanies(params: { page?: number; search?: string } = {}) {
-  return useQuery({
-    queryKey: ['companies', params],
-    queryFn: async () => (await api.get<Paginated<Company>>('/companies', { params })).data,
-  });
+  return useQuery(companiesQuery(params));
 }
 
 export function useCompany(id: string | undefined) {
@@ -39,19 +43,21 @@ export function useCompany(id: string | undefined) {
   });
 }
 
+export const allCompaniesQuery = () => ({
+  queryKey: ['companies-all'] as const,
+  queryFn: async () => (await api.get<Paginated<Company>>('/companies', { params: { limit: 500 } })).data.data,
+});
 export function useAllCompanies() {
-  return useQuery({
-    queryKey: ['companies-all'],
-    queryFn: async () => (await api.get<Paginated<Company>>('/companies', { params: { limit: 500 } })).data.data,
-  });
+  return useQuery(allCompaniesQuery());
 }
 
 // ---- People ----
+export const peopleQuery = (params: { page?: number; search?: string; companyId?: string } = {}) => ({
+  queryKey: ['people', params] as const,
+  queryFn: async () => (await api.get<Paginated<Person>>('/people', { params })).data,
+});
 export function usePeople(params: { page?: number; search?: string; companyId?: string } = {}) {
-  return useQuery({
-    queryKey: ['people', params],
-    queryFn: async () => (await api.get<Paginated<Person>>('/people', { params })).data,
-  });
+  return useQuery(peopleQuery(params));
 }
 
 export function usePerson(id: string | undefined) {
@@ -70,12 +76,12 @@ export function useAllPeople() {
 }
 
 // ---- Deals ----
+export const dealsQuery = (params: { stageId?: string; limit?: number } = {}) => ({
+  queryKey: ['deals', params] as const,
+  queryFn: async () => (await api.get<Paginated<Deal>>('/deals', { params })).data,
+});
 export function useDeals(params: { stageId?: string; limit?: number } = {}, options: { enabled?: boolean } = {}) {
-  return useQuery({
-    queryKey: ['deals', params],
-    queryFn: async () => (await api.get<Paginated<Deal>>('/deals', { params })).data,
-    enabled: options.enabled ?? true,
-  });
+  return useQuery({ ...dealsQuery(params), enabled: options.enabled ?? true });
 }
 
 export function useDeal(id: string | undefined) {
@@ -149,19 +155,21 @@ export function usePipeline() {
 }
 
 // ---- Tasks ----
+export const tasksQuery = (params: { statusId?: string; assigneeId?: string } = {}) => ({
+  queryKey: ['tasks', params] as const,
+  queryFn: async () => (await api.get<Paginated<Task>>('/tasks', { params })).data,
+});
 export function useTasks(params: { statusId?: string; assigneeId?: string } = {}) {
-  return useQuery({
-    queryKey: ['tasks', params],
-    queryFn: async () => (await api.get<Paginated<Task>>('/tasks', { params })).data,
-  });
+  return useQuery(tasksQuery(params));
 }
 
 // ---- Contacts ----
+export const contactsQuery = (params: { typeId?: string; personId?: string; dealId?: string } = {}) => ({
+  queryKey: ['contacts', params] as const,
+  queryFn: async () => (await api.get<Paginated<Contact>>('/contacts', { params })).data,
+});
 export function useContacts(params: { typeId?: string; personId?: string; dealId?: string } = {}) {
-  return useQuery({
-    queryKey: ['contacts', params],
-    queryFn: async () => (await api.get<Paginated<Contact>>('/contacts', { params })).data,
-  });
+  return useQuery(contactsQuery(params));
 }
 
 // ---- Analysis behind the dashboard cards ----
@@ -267,13 +275,13 @@ export function useReferenceCatalog() {
   });
 }
 
+export const referenceListQuery = (key: ReferenceListKey) => ({
+  queryKey: ['reference', key] as const,
+  queryFn: async () => (await api.get<ReferenceListResponse>(`/reference/${key}`)).data,
+  staleTime: 60_000,
+});
 export function useReferenceList(key: ReferenceListKey, enabled = true) {
-  return useQuery({
-    queryKey: ['reference', key],
-    queryFn: async () => (await api.get<ReferenceListResponse>(`/reference/${key}`)).data,
-    staleTime: 60_000,
-    enabled,
-  });
+  return useQuery({ ...referenceListQuery(key), enabled });
 }
 
 /** Just the active values of a list, ready for a Select (forms shouldn't offer retired values). */

@@ -1,6 +1,8 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Suspense } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { usePermissions } from '@/hooks/usePermissions';
-import { PageHeader } from '@/components/states';
+import { DeferredLoading, PageHeader } from '@/components/states';
+import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import { cn } from '@/lib/utils';
 import { visibleSections } from './settingsSections';
 
@@ -11,6 +13,7 @@ import { visibleSections } from './settingsSections';
  */
 export function SettingsLayout() {
   const { can } = usePermissions();
+  const { pathname } = useLocation();
   const groups = visibleSections(can);
 
   return (
@@ -47,7 +50,12 @@ export function SettingsLayout() {
         </nav>
 
         <div className="min-w-0">
-          <Outlet />
+          {/* The menu stays put while a section's code arrives. */}
+          <RouteErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<DeferredLoading />}>
+              <Outlet />
+            </Suspense>
+          </RouteErrorBoundary>
         </div>
       </div>
     </div>

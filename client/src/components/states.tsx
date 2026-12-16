@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
@@ -9,6 +10,19 @@ export function LoadingState({ label = 'Loading...' }: { label?: string }) {
       {label}
     </div>
   );
+}
+
+/**
+ * A spinner that only appears if the wait is long enough to notice. A page that
+ * arrives in a blink then shows no flash of "Loading...", which reads as a jolt.
+ */
+export function DeferredLoading({ delay = 250 }: { delay?: number }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setShow(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
+  return show ? <LoadingState /> : null;
 }
 
 export function ErrorState({ message = 'Something went wrong' }: { message?: string }) {
@@ -51,12 +65,13 @@ export function PageHeader({
   // every screen (and for every person, whether or not they have the buttons). The buttons sit in a row
   // as tall as the title line, so they line up with it without pushing it around.
   return (
-    <div className="mb-6 flex min-h-[3.25rem] items-start justify-between gap-4">
+    <div className="mb-6 flex min-h-[3.25rem] flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div>
         <h1 className="text-2xl font-semibold">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
-      {action && <div className="flex h-8 shrink-0 items-center">{action}</div>}
+      {/* On a phone the buttons may take two lines; from small screens up they sit in one row level with the title. */}
+      {action && <div className="flex min-h-8 max-w-full items-center [&>*]:flex-wrap sm:h-8 sm:shrink-0">{action}</div>}
     </div>
   );
 }

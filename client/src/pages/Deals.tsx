@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, LayoutGrid, List, Copy } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, getApiErrorMessage } from '@/lib/api';
-import { useInvalidate, useMutation, useActiveReferenceValues, stageMovesQuery } from '@/hooks/queries';
-import type { Deal, Paginated } from '@/types';
+import { useInvalidate, useMutation, useActiveReferenceValues, stageMovesQuery, dealsQuery } from '@/hooks/queries';
+import type { Deal } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -53,10 +53,9 @@ export default function Deals() {
   const { toast } = useToast();
   const { can } = usePermissions();
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['deals', {}],
-    queryFn: async () => (await api.get<Paginated<Deal>>('/deals', { params: { limit: 500 } })).data,
-  });
+  // Every deal (up to 500). Asked for the same way as on the Tasks page, so the two share one result. (It used to
+  // share a cache entry with the short deal pickers in the forms, so whichever loaded first decided how many the board showed.)
+  const { data, isLoading, isError } = useQuery(dealsQuery({ limit: 500 }));
   const { values: stages, isLoading: stagesLoading } = useActiveReferenceValues('deal-stages');
 
   const createMutation = useMutation({

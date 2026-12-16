@@ -45,7 +45,8 @@ describe('PageHeader', () => {
 
   it('puts the buttons in a row as tall as the title line, and leaves no empty row when there are none', () => {
     const { container } = render(<PageHeader title="A" action={<button>New</button>} />);
-    expect(screen.getByRole('button', { name: 'New' }).parentElement).toHaveClass('h-8', 'items-center');
+    // As tall as the title line from small screens up; allowed to wrap on a phone.
+    expect(screen.getByRole('button', { name: 'New' }).parentElement).toHaveClass('sm:h-8', 'min-h-8', 'items-center');
     const { container: none } = render(<PageHeader title="A" action={false} />);
     expect(none.querySelectorAll('button')).toHaveLength(0);
     expect(none.firstElementChild?.children).toHaveLength(1);

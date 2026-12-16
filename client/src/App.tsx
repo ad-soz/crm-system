@@ -1,93 +1,77 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/context/AuthContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/AppLayout';
-import Login from '@/pages/Login';
-import Dashboard from '@/pages/Dashboard';
-import People from '@/pages/People';
-import PersonDetail from '@/pages/PersonDetail';
-import Companies from '@/pages/Companies';
-import CompanyDetail from '@/pages/CompanyDetail';
-import Deals from '@/pages/Deals';
-import DealDetail from '@/pages/DealDetail';
-import Reports from '@/pages/Reports';
-import Tasks from '@/pages/Tasks';
-import Contacts from '@/pages/Contacts';
-import Analyse from '@/pages/Analyse';
-import { SettingsLayout } from '@/components/settings/SettingsLayout';
-import { MyDetailsSection } from '@/components/settings/MyDetailsSection';
-import { AppearanceSection } from '@/components/appearance/AppearanceSection';
-import { UsersSection } from '@/components/users/UsersSection';
-import { RoleProfilesSection } from '@/components/users/RoleProfilesSection';
-import { BackupsSection } from '@/components/backups/BackupsSection';
-import { AuditSection } from '@/components/audit/AuditSection';
-import { TestDataSection } from '@/components/settings/TestDataSection';
-import { StageRulesSection } from '@/components/settings/StageRulesSection';
-import { NavigationSection } from '@/components/settings/NavigationSection';
-import ReferenceData from '@/pages/ReferenceData';
-import DataModel from '@/pages/DataModel';
-import Account from '@/pages/Account';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { RequirePermission } from '@/components/RequirePermission';
+import { queryClient } from '@/lib/queryClient';
+import { Pages, warmUpPages } from '@/lib/routes';
+// The sign-in page and the Dashboard (the first thing most people see) are part of the first download.
+// Every other page is fetched when it is first needed; see lib/routes.ts.
+import Login from '@/pages/Login';
+import Dashboard from '@/pages/Dashboard';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 },
-  },
-});
+/** Once someone is signed in and the first screen is up, quietly fetch the pages they are most likely to open next. */
+function PageWarmUp() {
+  useEffect(() => warmUpPages(), []);
+  return null;
+}
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      {/* v7_startTransition keeps the current page on screen while the next page's code arrives, instead of blanking it. */}
+      <BrowserRouter future={{ v7_startTransition: true }}>
         <AuthProvider>
           <ThemeProvider>
-          <ToastProvider>
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <AppLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/people" element={<RequirePermission permission="people.view"><People /></RequirePermission>} />
-                <Route path="/people/:id" element={<RequirePermission permission="people.view"><PersonDetail /></RequirePermission>} />
-                <Route path="/companies" element={<RequirePermission permission="companies.view"><Companies /></RequirePermission>} />
-                <Route path="/companies/:id" element={<RequirePermission permission="companies.view"><CompanyDetail /></RequirePermission>} />
-                <Route path="/deals" element={<RequirePermission permission="deals.view"><Deals /></RequirePermission>} />
-                <Route path="/deals/:id" element={<RequirePermission permission="deals.view"><DealDetail /></RequirePermission>} />
-                <Route path="/reports" element={<RequirePermission permission="deals.view"><Reports /></RequirePermission>} />
-                <Route path="/tasks" element={<RequirePermission permission="tasks.view"><Tasks /></RequirePermission>} />
-                <Route path="/contacts" element={<RequirePermission permission="contacts.view"><Contacts /></RequirePermission>} />
-                <Route path="/analyse/:subject" element={<Analyse />} />
-                <Route path="/settings" element={<SettingsLayout />}>
-                  <Route index element={<Navigate to="profile" replace />} />
-                  <Route path="profile" element={<MyDetailsSection />} />
-                  <Route path="appearance" element={<AppearanceSection />} />
-                  <Route path="navigation" element={<RequirePermission permission="appearance.manage"><NavigationSection /></RequirePermission>} />
-              <Route path="users" element={<RequirePermission permission="users.manage"><UsersSection /></RequirePermission>} />
-                  <Route path="roles" element={<RequirePermission permission="profiles.manage"><RoleProfilesSection /></RequirePermission>} />
-                  <Route path="reference-data" element={<RequirePermission permission="reference.manage"><ReferenceData /></RequirePermission>} />
-                  <Route path="backups" element={<RequirePermission permission="backups.manage"><BackupsSection /></RequirePermission>} />
-                  <Route path="audit" element={<RequirePermission permission="audit.view"><AuditSection /></RequirePermission>} />
-                  <Route path="data-model" element={<RequirePermission permission="datamodel.view"><DataModel /></RequirePermission>} />
-                  <Route path="deal-rules" element={<RequirePermission permission="dealrules.manage"><StageRulesSection /></RequirePermission>} />
-              <Route path="test-data" element={<RequirePermission permission="users.manage"><TestDataSection /></RequirePermission>} />
-                  <Route path="*" element={<Navigate to="profile" replace />} />
+            <ToastProvider>
+              <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <AppLayout />
+                      <PageWarmUp />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/people" element={<RequirePermission permission="people.view"><Pages.People /></RequirePermission>} />
+                  <Route path="/people/:id" element={<RequirePermission permission="people.view"><Pages.PersonDetail /></RequirePermission>} />
+                  <Route path="/companies" element={<RequirePermission permission="companies.view"><Pages.Companies /></RequirePermission>} />
+                  <Route path="/companies/:id" element={<RequirePermission permission="companies.view"><Pages.CompanyDetail /></RequirePermission>} />
+                  <Route path="/deals" element={<RequirePermission permission="deals.view"><Pages.Deals /></RequirePermission>} />
+                  <Route path="/deals/:id" element={<RequirePermission permission="deals.view"><Pages.DealDetail /></RequirePermission>} />
+                  <Route path="/reports" element={<RequirePermission permission="deals.view"><Pages.Reports /></RequirePermission>} />
+                  <Route path="/tasks" element={<RequirePermission permission="tasks.view"><Pages.Tasks /></RequirePermission>} />
+                  <Route path="/contacts" element={<RequirePermission permission="contacts.view"><Pages.Contacts /></RequirePermission>} />
+                  <Route path="/analyse/:subject" element={<Pages.Analyse />} />
+                  <Route path="/settings" element={<Pages.SettingsLayout />}>
+                    <Route index element={<Navigate to="profile" replace />} />
+                    <Route path="profile" element={<Pages.MyDetails />} />
+                    <Route path="appearance" element={<Pages.Appearance />} />
+                    <Route path="navigation" element={<RequirePermission permission="appearance.manage"><Pages.Navigation /></RequirePermission>} />
+                    <Route path="users" element={<RequirePermission permission="users.manage"><Pages.Users /></RequirePermission>} />
+                    <Route path="roles" element={<RequirePermission permission="profiles.manage"><Pages.RoleProfiles /></RequirePermission>} />
+                    <Route path="reference-data" element={<RequirePermission permission="reference.manage"><Pages.ReferenceData /></RequirePermission>} />
+                    <Route path="backups" element={<RequirePermission permission="backups.manage"><Pages.Backups /></RequirePermission>} />
+                    <Route path="audit" element={<RequirePermission permission="audit.view"><Pages.Audit /></RequirePermission>} />
+                    <Route path="data-model" element={<RequirePermission permission="datamodel.view"><Pages.DataModel /></RequirePermission>} />
+                    <Route path="deal-rules" element={<RequirePermission permission="dealrules.manage"><Pages.StageRules /></RequirePermission>} />
+                    <Route path="test-data" element={<RequirePermission permission="users.manage"><Pages.TestData /></RequirePermission>} />
+                    <Route path="*" element={<Navigate to="profile" replace />} />
+                  </Route>
+                  {/* Appearance now lives in Settings; keep old links working. */}
+                  <Route path="/appearance" element={<Navigate to="/settings/appearance" replace />} />
+                  <Route path="/account" element={<Pages.Account />} />
                 </Route>
-                {/* Appearance now lives in Settings; keep old links working. */}
-                <Route path="/appearance" element={<Navigate to="/settings/appearance" replace />} />
-                <Route path="/account" element={<Account />} />
-              </Route>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-          </ToastProvider>
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            </ToastProvider>
           </ThemeProvider>
         </AuthProvider>
       </BrowserRouter>
