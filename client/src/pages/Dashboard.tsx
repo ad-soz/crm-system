@@ -34,8 +34,10 @@ function KpiCard({ label, value, icon: Icon, to }: { label: string; value: strin
 export default function Dashboard() {
   const { data, isLoading, isError } = useDashboard();
 
-  if (isLoading) return <LoadingState />;
-  if (isError || !data) return <ErrorState message="Failed to load dashboard" />;
+  // The title stays on screen while loading or after an error, so it never pops in.
+  const header = <PageHeader title="Dashboard" description="Your CRM at a glance" />;
+  if (isLoading) return <div>{header}<LoadingState /></div>;
+  if (isError || !data) return <div>{header}<ErrorState message="Failed to load dashboard" /></div>;
 
   const now = new Date();
   const kpis = [
@@ -56,7 +58,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" description="Your CRM at a glance" />
+      {header}
 
       <AttentionCard attention={data.attention} />
 

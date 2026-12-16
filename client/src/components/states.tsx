@@ -46,13 +46,17 @@ export function PageHeader({
   description?: string;
   action?: React.ReactNode;
 }) {
+  // The same on every page, whatever it shows beside the title: the title is always at the top, and the
+  // header keeps room for a subtitle, so the title and the content below it start in the same place on
+  // every screen (and for every person, whether or not they have the buttons). The buttons sit in a row
+  // as tall as the title line, so they line up with it without pushing it around.
   return (
-    <div className="mb-6 flex items-center justify-between">
+    <div className="mb-6 flex min-h-[3.25rem] items-start justify-between gap-4">
       <div>
         <h1 className="text-2xl font-semibold">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
-      {action}
+      {action && <div className="flex h-8 shrink-0 items-center">{action}</div>}
     </div>
   );
 }

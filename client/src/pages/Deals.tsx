@@ -86,8 +86,9 @@ export default function Deals() {
     onError: (err) => setMoveError(getApiErrorMessage(err)),
   });
 
-  if (isLoading || stagesLoading) return <LoadingState />;
-  if (isError || !data) return <ErrorState message="Failed to load deals" />;
+  // The title stays on screen while loading or after an error, so it never pops in.
+  if (isLoading || stagesLoading) return <div><PageHeader title="Deals" /><LoadingState /></div>;
+  if (isError || !data) return <div><PageHeader title="Deals" /><ErrorState message="Failed to load deals" /></div>;
 
   const deals = data.data;
   const byStage = (stageId: string) => deals.filter((d) => d.stageId === stageId);
