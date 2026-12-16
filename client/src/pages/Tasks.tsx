@@ -9,7 +9,8 @@ import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { TableSkeleton } from '@/components/skeletons';
 import { TaskForm, type TaskFormValues } from '@/components/forms/TaskForm';
 import { TaskActions } from '@/components/tasks/TaskActions';
 import { PriorityBadge, StageBadge } from '@/lib/display';
@@ -115,7 +116,7 @@ export default function Tasks() {
         </Tabs>
       )}
 
-      {isLoading && <LoadingState />}
+      {isLoading && <TableSkeleton columns={6} />}
       {isError && <ErrorState message="Failed to load tasks" />}
       {data && rows.length === 0 && (
         <EmptyState

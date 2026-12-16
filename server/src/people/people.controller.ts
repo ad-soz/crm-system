@@ -35,12 +35,15 @@ export class PeopleController {
     @Query('limit') limit?: string,
     @Query('search') search?: string,
     @Query('companyId') companyId?: string,
+    // fields=options: names only, for dropdowns.
+    @Query('fields') fields?: string,
   ) {
     return this.peopleService.findAll(
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
       search,
       companyId,
+      fields === 'options',
     );
   }
 

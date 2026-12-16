@@ -44,7 +44,7 @@ export function AppLayout() {
               onTouchStart={() => warm(item.key)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors touch:py-2.5',
                   isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                 )
               }
@@ -78,6 +78,7 @@ export function AppLayout() {
             size="icon"
             onClick={() => setMobileMenuOpen(false)}
             className="h-6 w-6"
+            aria-label="Close menu"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -93,7 +94,7 @@ export function AppLayout() {
               onTouchStart={() => warm(item.key)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors touch:py-2.5',
                   isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                 )
               }

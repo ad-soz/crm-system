@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { LoadingState, ErrorState } from '@/components/states';
+import { ErrorState } from '@/components/states';
+import { DetailSkeleton } from '@/components/skeletons';
 import { CompanyForm, type CompanyFormValues } from '@/components/forms/CompanyForm';
 import { Badge } from '@/components/ui/badge';
 import { StageBadge } from '@/lib/display';
@@ -49,7 +50,7 @@ export default function CompanyDetail() {
     onError: (err) => toast(getApiErrorMessage(err), 'error'),
   });
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
   if (isError || !company) return <ErrorState message="Company not found" />;
 
   return (

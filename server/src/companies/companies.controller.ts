@@ -34,11 +34,14 @@ export class CompaniesController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('search') search?: string,
+    // fields=options: names only, for dropdowns.
+    @Query('fields') fields?: string,
   ) {
     return this.companiesService.findAll(
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
       search,
+      fields === 'options',
     );
   }
 

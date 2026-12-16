@@ -45,7 +45,7 @@ beforeEach(() => {
 describe('prefetchRoute: warming a menu item as the pointer reaches it', () => {
   it.each([
     ['dashboard', [['/dashboard']]],
-    ['people', [['/people', { params: { page: 1 } }], ['/companies', { params: { limit: 500 } }]]],
+    ['people', [['/people', { params: { page: 1 } }], ['/companies', { params: { limit: 500, fields: 'options' } }]]],
     ['companies', [['/companies', { params: { page: 1 } }]]],
     ['deals', [['/deals', { params: { limit: 500 } }], ['/reference/deal-stages']]],
     ['tasks', [['/tasks', { params: {} }], ['/reference/task-statuses'], ['/deals', { params: { limit: 500 } }]]],

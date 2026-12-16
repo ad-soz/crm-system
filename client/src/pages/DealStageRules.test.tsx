@@ -177,6 +177,44 @@ describe('Stage rules while moving a deal', () => {
     });
   });
 
+  describe('"Move to" on a board card, for touch screens', () => {
+    const moveTo = () => screen.findByLabelText('Move Acme ERP to');
+
+    it('lists the other stages, not the one the deal is in', async () => {
+      show('/deals');
+      const list = (await moveTo()) as HTMLSelectElement;
+      const options = [...list.options].map((o) => o.textContent);
+      expect(options).toEqual(['Choose a stage', 'Proposal', 'Won']);
+    });
+
+    it('refuses a stage the rules rule out, with the reason, and asks for no comment', async () => {
+      show('/deals');
+      await userEvent.selectOptions(await moveTo(), 'stage-won');
+      expect(await screen.findByText(REASON)).toBeInTheDocument();
+      expect(screen.queryByText(MOVE_DIALOG)).not.toBeInTheDocument();
+      expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it('asks for the comment for a stage that is allowed, as dropping the card there would', async () => {
+      show('/deals');
+      await userEvent.selectOptions(await moveTo(), 'stage-proposal');
+      expect(await screen.findByText(MOVE_DIALOG)).toBeInTheDocument();
+    });
+
+    it('goes back to "Choose a stage" afterwards, so the same stage can be picked again', async () => {
+      show('/deals');
+      const list = (await moveTo()) as HTMLSelectElement;
+      await userEvent.selectOptions(list, 'stage-proposal');
+      await screen.findByText(MOVE_DIALOG);
+      expect(list.value).toBe('');
+    });
+
+    it('does not open the deal when the list is used', async () => {
+      show('/deals');
+      await userEvent.click(await moveTo());
+      expect(screen.getByRole('heading', { level: 1, name: 'Deals' })).toBeInTheDocument();
+    });
+  });
   describe('clicking a stage on the deal page', () => {
     it('refuses a ruled-out stage with the reason, and does not ask for a comment', async () => {
       show('/deals/d1');

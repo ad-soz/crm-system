@@ -28,7 +28,8 @@ export class PeopleService {
     });
   }
 
-  async findAll(page = 1, limit = 20, search?: string, companyId?: string) {
+  /** `options` is for dropdowns: just each person's id and name, without their company and owner. */
+  async findAll(page = 1, limit = 20, search?: string, companyId?: string, options = false) {
     const skip = (page - 1) * limit;
     const where: any = {};
     if (companyId) where.companyId = companyId;
@@ -38,6 +39,20 @@ export class PeopleService {
         { lastName: { contains: search } },
         { email: { contains: search } },
       ];
+    }
+
+    if (options) {
+      const [data, total] = await Promise.all([
+        this.prisma.person.findMany({
+          where,
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, firstName: true, lastName: true },
+        }),
+        this.prisma.person.count({ where }),
+      ]);
+      return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
     }
 
     const [data, total] = await Promise.all([

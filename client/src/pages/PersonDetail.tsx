@@ -6,7 +6,8 @@ import { usePerson, useInvalidate, useMutation } from '@/hooks/queries';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { LoadingState, ErrorState } from '@/components/states';
+import { ErrorState } from '@/components/states';
+import { DetailSkeleton } from '@/components/skeletons';
 import { PersonForm, type PersonFormValues } from '@/components/forms/PersonForm';
 import { ContactForm, type ContactFormValues } from '@/components/forms/ContactForm';
 import { TaskForm, type TaskFormValues } from '@/components/forms/TaskForm';
@@ -71,7 +72,7 @@ export default function PersonDetail() {
     onError: (err) => toast(getApiErrorMessage(err), 'error'),
   });
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
   if (isError || !person) return <ErrorState message="Person not found" />;
 
   return (

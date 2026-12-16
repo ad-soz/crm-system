@@ -32,9 +32,21 @@ export class CompaniesService {
     return withIndustries(company);
   }
 
-  async findAll(page = 1, limit = 20, search?: string) {
+  /**
+   * `options` is for dropdowns: just each company's id and name, without the
+   * industries and the people and deal counts that the Companies list shows.
+   */
+  async findAll(page = 1, limit = 20, search?: string, options = false) {
     const skip = (page - 1) * limit;
     const where = search ? { name: { contains: search } } : {};
+
+    if (options) {
+      const [data, total] = await Promise.all([
+        this.prisma.company.findMany({ where, skip, take: limit, orderBy: { name: 'asc' }, select: { id: true, name: true } }),
+        this.prisma.company.count({ where }),
+      ]);
+      return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+    }
 
     const [rows, total] = await Promise.all([
       this.prisma.company.findMany({

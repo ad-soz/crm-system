@@ -43,9 +43,17 @@ export function useCompany(id: string | undefined) {
   });
 }
 
+/** A company as the dropdowns need it: its id and name only. */
+export type CompanyOption = Pick<Company, 'id' | 'name'>;
+/** A person as the dropdowns need them: id and name only. */
+export type PersonOption = Pick<Person, 'id' | 'firstName' | 'lastName'>;
+
+// The dropdowns in the forms (and the company filter on People) only show names, so they ask the server
+// for names only (fields=options), not each record's industries, counts, company and owner.
 export const allCompaniesQuery = () => ({
   queryKey: ['companies-all'] as const,
-  queryFn: async () => (await api.get<Paginated<Company>>('/companies', { params: { limit: 500 } })).data.data,
+  queryFn: async () =>
+    (await api.get<Paginated<CompanyOption>>('/companies', { params: { limit: 500, fields: 'options' } })).data.data,
 });
 export function useAllCompanies() {
   return useQuery(allCompaniesQuery());
@@ -68,11 +76,13 @@ export function usePerson(id: string | undefined) {
   });
 }
 
+export const allPeopleQuery = () => ({
+  queryKey: ['people-all'] as const,
+  queryFn: async () =>
+    (await api.get<Paginated<PersonOption>>('/people', { params: { limit: 500, fields: 'options' } })).data.data,
+});
 export function useAllPeople() {
-  return useQuery({
-    queryKey: ['people-all'],
-    queryFn: async () => (await api.get<Paginated<Person>>('/people', { params: { limit: 500 } })).data.data,
-  });
+  return useQuery(allPeopleQuery());
 }
 
 // ---- Deals ----

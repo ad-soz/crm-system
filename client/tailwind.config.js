@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ['class'],
@@ -57,5 +59,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // touch:  styles for screens used with a finger (phones, tablets). Desktop with a mouse is unaffected.
+    plugin(({ addVariant }) => addVariant('touch', '@media (pointer: coarse)')),
+  ],
 };

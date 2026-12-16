@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { TableSkeleton } from '@/components/skeletons';
 import { CompanyForm, type CompanyFormValues } from '@/components/forms/CompanyForm';
 import { useToast } from '@/context/ToastContext';
 import { usePermissions } from '@/hooks/usePermissions';
@@ -59,7 +60,7 @@ export default function Companies() {
         />
       </div>
 
-      {isLoading && <LoadingState />}
+      {isLoading && <TableSkeleton columns={5} />}
       {isError && <ErrorState message="Failed to load companies" />}
       {data && data.data.length === 0 && (
         <EmptyState

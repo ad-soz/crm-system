@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { Users, Building2, Handshake, DollarSign, TrendingUp, AlertTriangle, ArrowRight } from 'lucide-react';
 import { useDashboard } from '@/hooks/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoadingState, ErrorState, PageHeader } from '@/components/states';
+import { ErrorState, PageHeader } from '@/components/states';
+import { DashboardSkeleton } from '@/components/skeletons';
 import { StageBadge, ContactIcon } from '@/lib/display';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { forecastHint, forecastLabel, weightedShare } from '@/lib/forecast';
@@ -36,7 +37,7 @@ export default function Dashboard() {
 
   // The title stays on screen while loading or after an error, so it never pops in.
   const header = <PageHeader title="Dashboard" description="Your CRM at a glance" />;
-  if (isLoading) return <div>{header}<LoadingState /></div>;
+  if (isLoading) return <div>{header}<DashboardSkeleton /></div>;
   if (isError || !data) return <div>{header}<ErrorState message="Failed to load dashboard" /></div>;
 
   const now = new Date();

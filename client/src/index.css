@@ -89,3 +89,19 @@
     var(--tw-shadow, 0 0 #0000),
     var(--glow, 0 0 #0000);
 }
+
+/*
+ * Loading placeholders (components/skeletons.tsx) stay invisible for the first fifth of a
+ * second, then fade in. A page that arrives quickly therefore shows no flash of grey.
+ */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.skeleton-in {
+  animation: skeleton-in 150ms ease-out 200ms both;
+}

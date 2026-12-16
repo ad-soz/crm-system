@@ -6,7 +6,8 @@ import { useDeal, useInvalidate, useMutation, useActiveReferenceValues, useStage
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { LoadingState, ErrorState } from '@/components/states';
+import { ErrorState } from '@/components/states';
+import { DetailSkeleton } from '@/components/skeletons';
 import { DealForm, type DealFormValues } from '@/components/forms/DealForm';
 import { StageChangeDialog } from '@/components/deals/StageChangeDialog';
 import { StageHistoryCard } from '@/components/deals/StageHistoryCard';
@@ -96,7 +97,7 @@ export default function DealDetail() {
     onError: (err) => toast(getApiErrorMessage(err), 'error'),
   });
 
-  if (isLoading) return <LoadingState />;
+  if (isLoading) return <DetailSkeleton />;
   if (isError || !deal) return <ErrorState message="Deal not found" />;
 
   return (

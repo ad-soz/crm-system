@@ -4,12 +4,14 @@ import { Plus, LayoutGrid, List, Copy } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useInvalidate, useMutation, useActiveReferenceValues, stageMovesQuery, dealsQuery } from '@/hooks/queries';
-import type { Deal } from '@/types';
+import type { Deal, ReferenceValue } from '@/types';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { LoadingState, ErrorState, PageHeader } from '@/components/states';
+import { ErrorState, PageHeader } from '@/components/states';
+import { BoardSkeleton } from '@/components/skeletons';
 import { DealForm, type DealFormValues } from '@/components/forms/DealForm';
 import { StageChangeDialog } from '@/components/deals/StageChangeDialog';
 import { DuplicateDealDialog } from '@/components/deals/DuplicateDealDialog';
@@ -37,6 +39,29 @@ function DuplicateIcon({ deal, onDuplicate }: { deal: Deal; onDuplicate: (deal: 
     >
       <Copy className="h-3.5 w-3.5" aria-hidden />
     </Button>
+  );
+}
+
+/**
+ * "Move to" on a board card. Dragging does not work reliably on phones and tablets, so on a touch
+ * screen each card also offers a list of the other stages; choosing one does exactly what dropping
+ * the card there does (the stage rules, then the comment). Hidden where a mouse can drag.
+ */
+function MoveToStage({ deal, stages, onMove }: { deal: Deal; stages: ReferenceValue[]; onMove: (stageId: string) => void }) {
+  return (
+    // Using the list must not open the deal (a click on the card does that) or start a drag.
+    <label className="mt-2 hidden items-center gap-2 text-xs text-muted-foreground touch:flex" onClick={(e) => e.stopPropagation()}>
+      <span aria-hidden>Move to</span>
+      <Select
+        aria-label={`Move ${deal.title} to`}
+        value=""
+        placeholder="Choose a stage"
+        options={stages.filter((s) => s.id !== deal.stageId).map((s) => ({ value: s.id, label: s.name }))}
+        onValueChange={(stageId) => stageId && onMove(stageId)}
+        draggable={false}
+        className="h-8 flex-1 text-xs"
+      />
+    </label>
   );
 }
 
@@ -86,7 +111,7 @@ export default function Deals() {
   });
 
   // The title stays on screen while loading or after an error, so it never pops in.
-  if (isLoading || stagesLoading) return <div><PageHeader title="Deals" description="Your sales pipeline, stage by stage" /><LoadingState /></div>;
+  if (isLoading || stagesLoading) return <div><PageHeader title="Deals" description="Your sales pipeline, stage by stage" /><BoardSkeleton /></div>;
   if (isError || !data) return <div><PageHeader title="Deals" description="Your sales pipeline, stage by stage" /><ErrorState message="Failed to load deals" /></div>;
 
   const deals = data.data;
@@ -202,6 +227,7 @@ export default function Deals() {
                       {d.company?.name}
                       {d.person && ` · ${d.person.firstName} ${d.person.lastName}`}
                     </p>
+                    {can('deals.edit') && <MoveToStage deal={d} stages={stages} onMove={(stageId) => handleDrop(stageId, d.id)} />}
                   </Card>
                 ))}
               </div>

@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
-import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { ListSkeleton } from '@/components/skeletons';
 import { ContactForm, type ContactFormValues } from '@/components/forms/ContactForm';
 import { FollowUpButton } from '@/components/tasks/FollowUpButton';
 import { ContactIcon } from '@/lib/display';
@@ -62,7 +63,7 @@ export default function Contacts() {
         </TabsList>
       </Tabs>
 
-      {isLoading && <LoadingState />}
+      {isLoading && <ListSkeleton />}
       {isError && <ErrorState message="Failed to load contacts" />}
       {data && data.data.length === 0 && (
         <EmptyState title="No contacts" description="Log a call, email, meeting, or note." />

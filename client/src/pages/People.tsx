@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { LoadingState, ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { ErrorState, EmptyState, PageHeader } from '@/components/states';
+import { TableSkeleton } from '@/components/skeletons';
 import { PersonForm, type PersonFormValues } from '@/components/forms/PersonForm';
 import { ImportDialog } from '@/components/ImportDialog';
 import { cleanup, Pagination } from '@/pages/Companies';
@@ -111,7 +112,7 @@ export default function People() {
         />
       </div>
 
-      {isLoading && <LoadingState />}
+      {isLoading && <TableSkeleton columns={5} />}
       {isError && <ErrorState message="Failed to load people" />}
       {data && data.data.length === 0 && (
         <EmptyState
