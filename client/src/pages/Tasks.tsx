@@ -84,6 +84,7 @@ export default function Tasks() {
     <div>
       <PageHeader
         title="Tasks"
+        description="Follow-ups and open deals, by due date"
         action={
           can('tasks.create') && (
             <Button onClick={() => setDialogOpen(true)}>

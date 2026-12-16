@@ -38,6 +38,7 @@ export default function Companies() {
     <div>
       <PageHeader
         title="Companies"
+        description="The organisations you sell to"
         action={
           can('companies.create') && (
             <Button onClick={() => setDialogOpen(true)}>

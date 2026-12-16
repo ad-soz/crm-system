@@ -43,6 +43,7 @@ export default function Contacts() {
     <div>
       <PageHeader
         title="Contacts"
+        description="Calls, emails, meetings and notes"
         action={
           can('contacts.create') && (
             <Button onClick={() => setDialogOpen(true)}>

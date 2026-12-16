@@ -79,6 +79,15 @@ describe('every page in the left-hand menu has the same title structure', () => 
     // A hand-written heading would not line up with the others.
     expect(source).not.toMatch(/<h1\b/);
   });
+
+  it.each(Object.entries(FILES))('%s gives its title a subtitle, in every place the title is drawn', (_key, rel) => {
+    const source = read(rel);
+    const headers = source.match(/<PageHeader\b/g) ?? [];
+    const withSubtitle = source.match(/<PageHeader\s+title="[^"]+"\s+description=/g) ?? [];
+    expect(headers.length).toBeGreaterThan(0);
+    // Including the copy shown while the page loads, or the subtitle would pop in later.
+    expect(withSubtitle).toHaveLength(headers.length);
+  });
 });
 
 describe('the title stays on screen while a page loads or fails', () => {
@@ -88,12 +97,12 @@ describe('the title stays on screen while a page loads or fails', () => {
 
   it.each([
     ['Dashboard', Dashboard, 'Your CRM at a glance'],
-    ['Deals', Deals, undefined],
-  ])('%s keeps its title while loading', (name, Page, subtitle) => {
+    ['Deals', Deals, 'Your sales pipeline, stage by stage'],
+  ])('%s keeps its title and subtitle while loading', (name, Page, subtitle) => {
     (api.get as any).mockImplementation(() => new Promise(() => {})); // never answers
     renderWithProviders(<Page />);
     expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
-    if (subtitle) expect(screen.getByText(subtitle)).toBeInTheDocument();
+    expect(screen.getByText(subtitle)).toBeInTheDocument();
     expect(screen.getByText('Loading...')).toBeInTheDocument();
   });
 

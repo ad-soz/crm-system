@@ -67,6 +67,7 @@ export default function People() {
     <div>
       <PageHeader
         title="People"
+        description="Everyone you do business with"
         action={
           <div className="flex gap-2">
             {can('data.export') && (

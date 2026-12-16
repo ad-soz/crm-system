@@ -87,8 +87,8 @@ export default function Deals() {
   });
 
   // The title stays on screen while loading or after an error, so it never pops in.
-  if (isLoading || stagesLoading) return <div><PageHeader title="Deals" /><LoadingState /></div>;
-  if (isError || !data) return <div><PageHeader title="Deals" /><ErrorState message="Failed to load deals" /></div>;
+  if (isLoading || stagesLoading) return <div><PageHeader title="Deals" description="Your sales pipeline, stage by stage" /><LoadingState /></div>;
+  if (isError || !data) return <div><PageHeader title="Deals" description="Your sales pipeline, stage by stage" /><ErrorState message="Failed to load deals" /></div>;
 
   const deals = data.data;
   const byStage = (stageId: string) => deals.filter((d) => d.stageId === stageId);
@@ -130,6 +130,7 @@ export default function Deals() {
     <div>
       <PageHeader
         title="Deals"
+        description="Your sales pipeline, stage by stage"
         action={
           <div className="flex gap-2">
             <Button variant="outline" size="icon" onClick={() => setView(view === 'board' ? 'table' : 'board')} aria-label="Toggle view">
