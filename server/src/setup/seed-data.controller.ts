@@ -1,371 +1,86 @@
-import { Controller, Post } from '@nestjs/common';
+import { Controller, ForbiddenException, Post, Request, UseGuards } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../permissions/permissions.guard';
+import { RequirePermissions } from '../permissions/require-permissions.decorator';
+import { buildTestData } from './test-data';
+
+/** How many companies, people, deals and contacts one click adds (each). */
+export const TEST_DATA_COUNT = 1000;
+/** Tasks added per click, linked to some of the new deals. */
+export const TEST_DATA_TASKS = 100;
+/** Rows per insert, to stay well inside SQLite's limit on query parameters. */
+const CHUNK = 200;
 
 @Controller('setup')
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class SeedDataController {
   constructor(private prisma: PrismaService) {}
 
   /**
-   * Populate the database with realistic test data.
-   * POST /setup/seed-data
-   * This is safe to call multiple times; it checks if data exists first.
+   * POST /setup/seed-data (Settings > Test data). Signed-in users who can manage users only.
+   *
+   * Adds a new batch of realistic test records on every call: 1000 each of companies,
+   * people, deals and contacts, plus some tasks. Owners are spread across the app's users.
+   * Everything is saved in one transaction, so a failure leaves nothing half made.
    */
   @Post('seed-data')
-  async seedData() {
+  @RequirePermissions('users.manage')
+  async seedData(@Request() req: any) {
+    if (!req.user?.id) throw new ForbiddenException();
     try {
-      // Check if we already have companies (avoid duplicate seeding)
-      const companyCount = await this.prisma.company.count();
-      if (companyCount > 0) {
-        return {
-          success: true,
-          message: 'Database already seeded',
-          companyCount,
-        };
-      }
-
-      // Get the admin user
-      const admin = await this.prisma.user.findFirst({
-        where: { email: 'admin@crm.com' },
-      });
-
-      const rep = await this.prisma.user.findFirst({
-        where: { email: 'rep@crm.com' },
-      });
-
-      if (!admin || !rep) {
-        return {
-          success: false,
-          error: 'Admin and rep users must exist first. Click "Create demo users" first.',
-        };
-      }
-
-      // Ensure reference data exists (industries, stages, etc.)
       await this.ensureReferenceData();
 
-      // Create companies
-      const acme = await this.prisma.company.create({
-        data: {
-          name: 'Acme Corporation',
-          website: 'https://acme.com',
-          phone: '+1-555-0100',
-          email: 'info@acme.com',
-          address: '123 Industrial Ave, Springfield',
-          industries: { create: [{ industryId: 'ind-manufacturing' }] },
-        },
+      const [users, industries, stages, types, statuses, priorities] = await Promise.all([
+        this.prisma.user.findMany({ where: { NOT: { email: { endsWith: '@test.local' } } }, select: { id: true } }),
+        this.prisma.industry.findMany({ where: { isActive: true }, select: { id: true } }),
+        this.prisma.dealStage.findMany({ where: { isActive: true }, select: { id: true } }),
+        this.prisma.contactType.findMany({ where: { isActive: true }, select: { id: true } }),
+        this.prisma.taskStatus.findMany({ where: { isActive: true }, select: { id: true } }),
+        this.prisma.taskPriority.findMany({ where: { isActive: true }, select: { id: true } }),
+      ]);
+      const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+      const userIds = [...new Set([req.user.id as string, ...ids(users)])];
+
+      const data = buildTestData({
+        count: TEST_DATA_COUNT,
+        taskCount: TEST_DATA_TASKS,
+        now: new Date(),
+        rand: Math.random,
+        newId: randomUUID,
+        userIds,
+        industryIds: ids(industries),
+        stageIds: ids(stages),
+        contactTypeIds: ids(types),
+        statusIds: ids(statuses),
+        priorityIds: ids(priorities),
       });
 
-      const techCorp = await this.prisma.company.create({
-        data: {
-          name: 'TechCorp Solutions',
-          website: 'https://techcorp.com',
-          phone: '+1-555-0200',
-          email: 'hello@techcorp.com',
-          address: '456 Innovation Dr, Austin',
-          industries: { create: [{ industryId: 'ind-technology' }, { industryId: 'ind-saas' }] },
+      await this.prisma.$transaction(
+        async (tx) => {
+          const insert = async <T>(rows: T[], createMany: (args: { data: T[] }) => Promise<unknown>) => {
+            for (let i = 0; i < rows.length; i += CHUNK) await createMany({ data: rows.slice(i, i + CHUNK) });
+          };
+          await insert(data.companies, (a) => tx.company.createMany(a));
+          await insert(data.companyIndustries, (a) => tx.companyIndustry.createMany(a));
+          await insert(data.people, (a) => tx.person.createMany(a));
+          await insert(data.deals, (a) => tx.deal.createMany(a));
+          await insert(data.contacts, (a) => tx.contact.createMany(a));
+          await insert(data.tasks, (a) => tx.task.createMany(a));
         },
-      });
-
-      const globalBank = await this.prisma.company.create({
-        data: {
-          name: 'Global Financial Services',
-          website: 'https://globalbank.com',
-          phone: '+1-555-0300',
-          email: 'business@globalbank.com',
-          address: '789 Finance Blvd, New York',
-          industries: { create: [{ industryId: 'ind-finance' }] },
-        },
-      });
-
-      const greenEnergy = await this.prisma.company.create({
-        data: {
-          name: 'GreenEnergy LLC',
-          website: 'https://greenenergy.com',
-          phone: '+1-555-0400',
-          email: 'contact@greenenergy.com',
-          address: '321 Solar Way, Portland',
-          industries: { create: [{ industryId: 'ind-energy' }] },
-        },
-      });
-
-      // Create people
-      const contacts = [
-        {
-          firstName: 'Alice',
-          lastName: 'Johnson',
-          email: 'alice@acme.com',
-          phone: '+1-555-0101',
-          title: 'Procurement Manager',
-          company: acme,
-          owner: rep,
-        },
-        {
-          firstName: 'Bob',
-          lastName: 'Smith',
-          email: 'bob@acme.com',
-          phone: '+1-555-0102',
-          title: 'CTO',
-          company: acme,
-          owner: admin,
-        },
-        {
-          firstName: 'Carol',
-          lastName: 'Davis',
-          email: 'carol@techcorp.com',
-          phone: '+1-555-0201',
-          title: 'VP Engineering',
-          company: techCorp,
-          owner: rep,
-        },
-        {
-          firstName: 'David',
-          lastName: 'Wilson',
-          email: 'david@globalbank.com',
-          phone: '+1-555-0301',
-          title: 'Head of Operations',
-          company: globalBank,
-          owner: admin,
-        },
-        {
-          firstName: 'Emma',
-          lastName: 'Brown',
-          email: 'emma@techcorp.com',
-          phone: '+1-555-0202',
-          title: 'Product Manager',
-          company: techCorp,
-          owner: rep,
-        },
-        {
-          firstName: 'Frank',
-          lastName: 'Miller',
-          email: 'frank@greenenergy.com',
-          phone: '+1-555-0401',
-          title: 'CEO',
-          company: greenEnergy,
-          owner: rep,
-        },
-      ];
-
-      const people = await Promise.all(
-        contacts.map((c) =>
-          this.prisma.person.create({
-            data: {
-              firstName: c.firstName,
-              lastName: c.lastName,
-              email: c.email,
-              phone: c.phone,
-              title: c.title,
-              companyId: c.company.id,
-              ownerId: c.owner.id,
-            },
-          })
-        )
-      );
-
-      // Create deals in various stages
-      const deals = [
-        {
-          title: 'Acme ERP Implementation',
-          amount: 150000,
-          stage: 'stage-negotiation',
-          company: acme,
-          person: people[0],
-          owner: rep,
-          closeDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        },
-        {
-          title: 'TechCloud Migration Project',
-          amount: 250000,
-          stage: 'stage-qualified',
-          company: techCorp,
-          person: people[2],
-          owner: rep,
-          closeDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        },
-        {
-          title: 'GlobalBank Digital Transformation',
-          amount: 500000,
-          stage: 'stage-proposal',
-          company: globalBank,
-          person: people[3],
-          owner: admin,
-          closeDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
-        },
-        {
-          title: 'GreenEnergy Analytics Platform',
-          amount: 85000,
-          stage: 'stage-lead',
-          company: greenEnergy,
-          person: people[5],
-          owner: rep,
-          closeDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
-        },
-        {
-          title: 'Acme Support Contract Renewal',
-          amount: 25000,
-          stage: 'stage-lead',
-          company: acme,
-          person: people[1],
-          owner: admin,
-          closeDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-        },
-      ];
-
-      const createdDeals = await Promise.all(
-        deals.map((d) =>
-          this.prisma.deal.create({
-            data: {
-              title: d.title,
-              amount: d.amount,
-              stageId: d.stage,
-              companyId: d.company.id,
-              personId: d.person.id,
-              ownerId: d.owner.id,
-              expectedCloseDate: d.closeDate,
-            },
-          })
-        )
-      );
-
-      // Create contacts (activities)
-      const activitiesData = [
-        {
-          typeId: 'type-call',
-          subject: 'Initial discovery call',
-          description: 'Discussed ERP requirements and timeline. Alice indicated strong interest.',
-          person: people[0],
-          deal: createdDeals[0],
-          user: rep,
-        },
-        {
-          typeId: 'type-email',
-          subject: 'Sent detailed proposal',
-          description: 'Sent comprehensive ERP proposal with pricing breakdown and implementation timeline.',
-          person: people[0],
-          deal: createdDeals[0],
-          user: rep,
-        },
-        {
-          typeId: 'type-meeting',
-          subject: 'Technical requirements workshop',
-          description: 'Held workshop with Carol, Emma, and their technical team. Covered architecture, integrations, and security.',
-          person: people[2],
-          deal: createdDeals[1],
-          user: rep,
-        },
-        {
-          typeId: 'type-note',
-          subject: 'CEO expressed budget concerns',
-          description: 'Frank mentioned budget is tight but project is strategic priority for the company.',
-          person: people[5],
-          deal: createdDeals[3],
-          user: rep,
-        },
-        {
-          typeId: 'type-call',
-          subject: 'Follow-up call with David',
-          description: 'Discussed implementation timeline and resource requirements. Very receptive.',
-          person: people[3],
-          deal: createdDeals[2],
-          user: admin,
-        },
-      ];
-
-      await Promise.all(
-        activitiesData.map((a) =>
-          this.prisma.contact.create({
-            data: {
-              typeId: a.typeId,
-              subject: a.subject,
-              description: a.description,
-              personId: a.person.id,
-              dealId: a.deal.id,
-              companyId: a.deal.companyId ?? a.person.companyId,
-              userId: a.user.id,
-            },
-          })
-        )
-      );
-
-      // Create tasks
-      const tasksData = [
-        {
-          title: 'Send contract to Alice',
-          description: 'Finalize contract and send to Alice for review and signature.',
-          person: people[0],
-          deal: createdDeals[0],
-          assignee: rep,
-          dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-          priority: 'priority-high',
-          status: 'status-todo',
-        },
-        {
-          title: 'Prepare technical architecture document',
-          description: 'Create detailed technical architecture document for TechCorp migration.',
-          person: people[2],
-          deal: createdDeals[1],
-          assignee: rep,
-          dueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-          priority: 'priority-high',
-          status: 'status-in-progress',
-        },
-        {
-          title: 'Schedule executive steering committee',
-          description: 'Set up kick-off meeting with GlobalBank executive sponsors.',
-          person: people[3],
-          deal: createdDeals[2],
-          assignee: admin,
-          dueDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
-          priority: 'priority-high',
-          status: 'status-todo',
-        },
-        {
-          title: 'Get budget approval from Frank',
-          description: 'Follow up with Frank on budget approval for GreenEnergy project.',
-          person: people[5],
-          deal: createdDeals[3],
-          assignee: rep,
-          dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-          priority: 'priority-medium',
-          status: 'status-todo',
-        },
-        {
-          title: 'Review Acme support pricing',
-          description: 'Review and update support contract pricing for renewal.',
-          person: people[1],
-          deal: createdDeals[4],
-          assignee: admin,
-          dueDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000),
-          priority: 'priority-medium',
-          status: 'status-todo',
-        },
-      ];
-
-      await Promise.all(
-        tasksData.map((t) =>
-          this.prisma.task.create({
-            data: {
-              title: t.title,
-              description: t.description,
-              personId: t.person.id,
-              dealId: t.deal.id,
-              assigneeId: t.assignee.id,
-              dueDate: t.dueDate,
-              priorityId: t.priority,
-              statusId: t.status,
-            },
-          })
-        )
+        { timeout: 120_000, maxWait: 30_000 },
       );
 
       return {
         success: true,
         message: 'Test data created successfully',
         summary: {
-          companies: 4,
-          people: 6,
-          deals: 5,
-          contacts: 5,
-          tasks: 5,
+          companies: data.companies.length,
+          people: data.people.length,
+          deals: data.deals.length,
+          contacts: data.contacts.length,
+          tasks: data.tasks.length,
         },
       };
     } catch (error) {
@@ -375,7 +90,6 @@ export class SeedDataController {
       };
     }
   }
-
   private async ensureReferenceData() {
     // Create industries if they don't exist
     const industries = [
