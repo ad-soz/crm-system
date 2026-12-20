@@ -1,4 +1,4 @@
-# Docker Troubleshooting Guide
+﻿# Docker Troubleshooting Guide
 
 ## Local Testing (`docker-compose up`)
 
@@ -114,7 +114,7 @@ docker-compose up --build  # -v removes volumes, forcing a fresh start
 - App is still starting (migrations taking time)
 - `/api/health` endpoint not responding
 
-**Fix:** Wait 1–2 minutes. If persisting:
+**Fix:** Wait 1â€“2 minutes. If persisting:
 ```bash
 docker-compose logs crm  # see full logs
 ```
@@ -145,7 +145,7 @@ docker-compose up --build
 #### "Build failed"
 
 **Check:**
-1. Go to Render dashboard → Your service → **Logs**
+1. Go to Render dashboard â†’ Your service â†’ **Logs**
 2. Look for the first red error message
 
 **Common causes:**
@@ -156,13 +156,13 @@ docker-compose up --build
 **Fix:**
 - Verify locally: `npm ci && npm run build`
 - Check all files are committed and pushed
-- Redeploy: Render dashboard → **Redeploy** (or just push to main again)
+- Redeploy: Render dashboard â†’ **Redeploy** (or just push to main again)
 
 ---
 
 #### "Build succeeded but app won't start"
 
-**Check logs:** Render dashboard → **Logs**
+**Check logs:** Render dashboard â†’ **Logs**
 
 **Common issues:**
 1. **DATABASE_URL invalid**
@@ -178,18 +178,18 @@ docker-compose up --build
 
 **Fix:**
 - Check environment variables in Render dashboard
-- Redeploy: Render dashboard → **Redeploy**
+- Redeploy: Render dashboard â†’ **Redeploy**
 
 ---
 
 #### "Health checks failing"
 
 **What to do:**
-1. Wait 1–2 minutes (migrations may still be running)
+1. Wait 1â€“2 minutes (migrations may still be running)
 2. Check logs for errors
 3. If `/api/health` doesn't exist, the backend didn't build correctly
 
-**Fix:** Redeploy manually: Render dashboard → **Redeploy**
+**Fix:** Redeploy manually: Render dashboard â†’ **Redeploy**
 
 ---
 
@@ -298,9 +298,9 @@ docker-compose logs -f crm
 ```
 
 **Production:**
-- Render: Dashboard → **Logs**
+- Render: Dashboard â†’ **Logs**
 - Fly: `fly logs`
-- Railway: Dashboard → **Logs**
+- Railway: Dashboard â†’ **Logs**
 
 ### 2. Inspect Container
 
@@ -340,9 +340,9 @@ sqlite3 /app/data/crm.db ".tables"
 ## Still Stuck?
 
 1. **Check all three sets of docs:**
-   - `DOCKER.md` (quick start)
+   - `docs/DOCKER.md` (quick start)
    - `docs/DEPLOYMENT.md` (detailed)
-   - `DEPLOY-CHECKLIST.md` (step-by-step)
+   - `docs/DEPLOY-CHECKLIST.md` (step-by-step)
 
 2. **Platform-specific help:**
    - Render: https://render.com/docs

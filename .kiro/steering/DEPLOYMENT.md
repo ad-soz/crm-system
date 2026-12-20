@@ -1,3 +1,8 @@
+﻿---
+inclusion: fileMatch
+fileMatchPattern: ['server/prisma/**', 'Dockerfile', 'docker-compose.yml', 'render.yaml', 'scripts/docker-entrypoint.sh', '.github/workflows/**']
+---
+
 # Deployment & Database Migration Guide
 
 ## Critical Rule: Schema Changes Require Migrations
@@ -56,16 +61,16 @@ If migrations have not been created or committed, the app will start with stale 
 ## Why This Matters
 
 - **SQLite database is persistent** on Render via a Docker volume at `/app/data/crm.db`
-- **Schema and data must stay in sync** — if code expects a column that doesn't exist in the database, the app crashes
+- **Schema and data must stay in sync** â€” if code expects a column that doesn't exist in the database, the app crashes
 - **Migrations are the bridge** between schema changes in code and actual database structure
-- **Entrypoint runs migrations automatically** — but only if they exist in the repo
+- **Entrypoint runs migrations automatically** â€” but only if they exist in the repo
 
 ## Entrypoint Process (Already Set Up)
 
 The file `scripts/docker-entrypoint.sh` runs:
-1. `npx prisma migrate deploy` — applies all pending migrations
-2. `npx prisma generate` — regenerates Prisma client based on schema
-3. `npm run start` — starts the app
+1. `npx prisma migrate deploy` â€” applies all pending migrations
+2. `npx prisma generate` â€” regenerates Prisma client based on schema
+3. `npm run start` â€” starts the app
 
 You do not need to manually run migrations on Render. Just make sure they're committed before pushing.
 
@@ -97,3 +102,4 @@ You do not need to manually run migrations on Render. Just make sure they're com
 - Prisma Migrations: https://www.prisma.io/docs/orm/prisma-migrate/getting-started
 - Current migrations: `server/prisma/migrations/`
 - Deployment config: `Dockerfile`, `scripts/docker-entrypoint.sh`
+

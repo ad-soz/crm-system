@@ -125,7 +125,7 @@ docker-compose up --build
 
 Then visit `http://localhost:5173`. Data persists in Docker volumes across restarts.
 
-**Production deployment:** See `DOCKER.md` (5-minute quick start) or `docs/DEPLOYMENT.md` (detailed guide for all platforms).
+**Production deployment:** See `docs/DOCKER.md` (5-minute quick start) or `docs/DEPLOYMENT.md` (detailed guide for all platforms).
 
 ---
 

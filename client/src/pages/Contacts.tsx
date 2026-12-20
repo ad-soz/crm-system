@@ -13,6 +13,7 @@ import { ContactForm, type ContactFormValues } from '@/components/forms/ContactF
 import { FollowUpButton } from '@/components/tasks/FollowUpButton';
 import { ContactIcon } from '@/lib/display';
 import { formatDate } from '@/lib/utils';
+import type { Contact } from '@/types';
 import { cleanup } from '@/pages/Companies';
 import { useToast } from '@/context/ToastContext';
 import { usePermissions } from '@/hooks/usePermissions';
@@ -20,6 +21,7 @@ import { usePermissions } from '@/hooks/usePermissions';
 export default function Contacts() {
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selected, setSelected] = useState<Contact | null>(null);
   const invalidate = useInvalidate();
   const { toast } = useToast();
   const { can } = usePermissions();
@@ -77,8 +79,8 @@ export default function Contacts() {
                 <li key={a.id} className="flex items-start gap-3 border-b pb-4 last:border-0 last:pb-0">
                   <div className="mt-0.5"><ContactIcon type={a.type} /></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium">{a.subject}</p>
-                    {a.description && <p className="text-sm text-muted-foreground">{a.description}</p>}
+                    <button type="button" onClick={() => setSelected(a)} className="text-left text-sm font-medium hover:underline">{a.subject}</button>
+                    {a.description && <p className="line-clamp-3 whitespace-pre-wrap text-sm text-muted-foreground">{a.description}</p>}
                     <p className="mt-1 text-xs text-muted-foreground">
                       {a.person && <Link to={`/people/${a.person.id}`} className="hover:underline">{a.person.firstName} {a.person.lastName}</Link>}
                       {a.deal && <Link to={`/deals/${a.deal.id}`} className="hover:underline">{a.person ? ' · ' : ''}{a.deal.title}</Link>}
@@ -98,6 +100,31 @@ export default function Contacts() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogHeader><DialogTitle>Log Contact</DialogTitle></DialogHeader>
         <ContactForm showAssociations onSubmit={(v) => createMutation.mutate(v)} onCancel={() => setDialogOpen(false)} submitting={createMutation.isPending} />
+      </Dialog>
+
+      <Dialog open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
+        {selected && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 pr-6">
+                <ContactIcon type={selected.type} /> {selected.subject}
+              </DialogTitle>
+              <p className="text-xs text-muted-foreground">
+                {selected.type?.name}
+                {selected.user && ` · ${selected.user.firstName} ${selected.user.lastName}`}
+                {` · ${formatDate(selected.createdAt)}`}
+              </p>
+            </DialogHeader>
+            {selected.description
+              ? <p className="whitespace-pre-wrap break-words text-sm">{selected.description}</p>
+              : <p className="text-sm text-muted-foreground">No note was written for this contact.</p>}
+            <p className="mt-4 text-xs text-muted-foreground">
+              {selected.person && <Link to={`/people/${selected.person.id}`} className="hover:underline">{selected.person.firstName} {selected.person.lastName}</Link>}
+              {selected.deal && <Link to={`/deals/${selected.deal.id}`} className="hover:underline">{selected.person ? ' · ' : ''}{selected.deal.title}</Link>}
+              {selected.company && <Link to={`/companies/${selected.company.id}`} className="hover:underline">{selected.person || selected.deal ? ' · ' : ''}{selected.company.name}</Link>}
+            </p>
+          </>
+        )}
       </Dialog>
     </div>
   );

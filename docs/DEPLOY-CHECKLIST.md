@@ -1,4 +1,4 @@
-# Production Deployment Checklist
+﻿# Production Deployment Checklist
 
 ## Before First Deploy
 
@@ -11,7 +11,7 @@
   - [ ] `docker-compose.yml`
   - [ ] `.dockerignore`
   - [ ] `scripts/docker-entrypoint.sh`
-  - [ ] `DOCKER.md`
+  - [ ] `docs/DOCKER.md`
 
 ---
 
@@ -23,7 +23,7 @@
 - [ ] Connect your GitHub account
 
 ### 2. Create Web Service
-- [ ] Click **New +** → **Web Service**
+- [ ] Click **New +** â†’ **Web Service**
 - [ ] Select your repository
 - [ ] Click **Connect**
 
@@ -49,7 +49,7 @@ CORS_ORIGINS = https://your-domain.com
 
 ### 5. Deploy
 - [ ] Click **Create Web Service**
-- [ ] Wait 3–5 minutes for build and deploy
+- [ ] Wait 3â€“5 minutes for build and deploy
 - [ ] Check **Logs** tab for any errors
 - [ ] Visit the URL (e.g., `https://crm-app.onrender.com`)
 
@@ -74,7 +74,7 @@ Render's file system is ephemeral (data deleted on redeploy). Set up daily backu
 - [ ] Update `DATABASE_URL` to use persistent path
 
 ### 8. Connect Custom Domain
-- [ ] In Render dashboard, go to your service → **Settings** → **Custom Domains**
+- [ ] In Render dashboard, go to your service â†’ **Settings** â†’ **Custom Domains**
 - [ ] Add your domain (e.g., `crm.yourcompany.com`)
 - [ ] Update DNS to point to Render (they give you the CNAME)
 - [ ] SSL/TLS automatic (via Let's Encrypt)
@@ -141,7 +141,7 @@ fly certs create crm.yourcompany.com
 - [ ] Sign up with GitHub
 
 ### 2. Create New Project
-- [ ] Click **New** → **GitHub Repo**
+- [ ] Click **New** â†’ **GitHub Repo**
 - [ ] Connect your GitHub account
 - [ ] Select your repository
 
@@ -160,7 +160,7 @@ fly certs create crm.yourcompany.com
 - [ ] Check **Logs** for any errors
 
 ### 5. Get URL and Custom Domain
-- [ ] Go to **Settings** → **Domain**
+- [ ] Go to **Settings** â†’ **Domain**
 - [ ] Copy the auto-generated URL
 - [ ] Or add custom domain (requires DNS update)
 
@@ -201,8 +201,8 @@ fly certs create crm.yourcompany.com
 |-------|-----|
 | **Build fails** | Check Logs tab; usually missing dependencies or Prisma schema issue |
 | **App won't start** | Check Logs; likely DATABASE_URL or CLIENT_DIST path wrong |
-| **Can't access the app** | Wait 2–3 minutes (sometimes the platform is still starting the container) |
-| **Health check fails** | App may still be starting migrations; wait 1–2 minutes and refresh |
+| **Can't access the app** | Wait 2â€“3 minutes (sometimes the platform is still starting the container) |
+| **Health check fails** | App may still be starting migrations; wait 1â€“2 minutes and refresh |
 | **Database is empty** | First deploy runs migrations to create tables; this is normal |
 | **Sign in fails** | Check database was created; look in Logs for Prisma errors |
 
@@ -216,13 +216,13 @@ fly certs create crm.yourcompany.com
 2. Set `DATABASE_URL` to the PostgreSQL connection string
 3. Run `npm run prisma -- migrate deploy` (Prisma handles the rest)
 4. Deploy
-5. Done — no code changes needed
+5. Done â€” no code changes needed
 
 ---
 
 ## Questions?
 
-- **Quick start:** See `DOCKER.md`
+- **Quick start:** See `docs/DOCKER.md`
 - **Detailed guide:** See `docs/DEPLOYMENT.md`
 - **Platform help:**
   - Render: https://render.com/docs
