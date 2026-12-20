@@ -124,7 +124,11 @@ export function RoleProfilesSection() {
         )}
       </CardContent>
 
-      <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
+      <Dialog
+        size={editing?.mode === 'delete' ? 'compact' : 'form'}
+        open={editing !== null}
+        onOpenChange={(o) => !o && setEditing(null)}
+      >
         {(editing?.mode === 'create' || editing?.mode === 'edit') && catalog && (
           <ProfileEditor
             key={editing.mode === 'edit' ? editing.profile.id : 'new'}

@@ -7,9 +7,20 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
+  /**
+   * `form` (the default): every data entry dialog is 80% of the screen's width and height,
+   * following the window as it is resized. `compact`: a small box, for confirmations and
+   * read-only messages only.
+   */
+  size?: 'form' | 'compact';
 }
 
-export function Dialog({ open, onOpenChange, children }: DialogProps) {
+const SIZES = {
+  form: 'h-[80dvh] w-[80vw] max-w-none',
+  compact: 'max-h-[90vh] w-full max-w-lg',
+} as const;
+
+export function Dialog({ open, onOpenChange, children, size = 'form' }: DialogProps) {
   React.useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -28,7 +39,10 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         onClick={() => onOpenChange(false)}
         data-testid="dialog-overlay"
       />
-      <Card className="relative z-50 max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 shadow-lg">
+      <Card
+        data-size={size}
+        className={cn('relative z-50 overflow-y-auto p-6 shadow-lg', SIZES[size])}
+      >
         <button
           onClick={() => onOpenChange(false)}
           className="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100"
