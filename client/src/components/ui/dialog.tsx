@@ -9,15 +9,15 @@ interface DialogProps {
   children: React.ReactNode;
   /**
    * `form` (the default): every data entry dialog is 80% of the screen's width and height,
-   * following the window as it is resized. `compact`: a small box, for confirmations and
-   * read-only messages only.
+   * following the window as it is resized. `confirmation`: a small box, for confirmation
+   * dialogs, which have no data entry (confirmations, messages and read-only views).
    */
-  size?: 'form' | 'compact';
+  size?: 'form' | 'confirmation';
 }
 
 const SIZES = {
   form: 'h-[80dvh] w-[80vw] max-w-none',
-  compact: 'max-h-[90vh] w-full max-w-lg',
+  confirmation: 'max-h-[90vh] w-full max-w-lg',
 } as const;
 
 export function Dialog({ open, onOpenChange, children, size = 'form' }: DialogProps) {

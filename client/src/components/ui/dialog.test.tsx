@@ -15,13 +15,13 @@ describe('Dialog size', () => {
     expect(box()).toHaveClass('w-[80vw]', 'h-[80dvh]', 'max-w-none');
   });
 
-  it('keeps confirmations and messages small when asked', () => {
+  it('keeps confirmation dialogs small', () => {
     render(
-      <Dialog size="compact" open onOpenChange={() => {}}>
+      <Dialog size="confirmation" open onOpenChange={() => {}}>
         <DialogTitle>Title</DialogTitle>
       </Dialog>,
     );
-    expect(box()).toHaveAttribute('data-size', 'compact');
+    expect(box()).toHaveAttribute('data-size', 'confirmation');
     expect(box()).toHaveClass('max-w-lg');
     expect(box()).not.toHaveClass('w-[80vw]');
   });

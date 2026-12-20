@@ -102,7 +102,7 @@ export default function Contacts() {
         <ContactForm showAssociations onSubmit={(v) => createMutation.mutate(v)} onCancel={() => setDialogOpen(false)} submitting={createMutation.isPending} />
       </Dialog>
 
-      <Dialog size="compact" open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
+      <Dialog size="confirmation" open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
         {selected && (
           <>
             <DialogHeader>

@@ -168,7 +168,7 @@ export function UsersSection() {
       </CardContent>
 
       <Dialog
-        size={dialog?.type === 'invite' ? 'form' : 'compact'}
+        size={dialog?.type === 'invite' ? 'form' : 'confirmation'}
         open={dialog !== null}
         onOpenChange={(open) => !open && closeDialog()}
       >

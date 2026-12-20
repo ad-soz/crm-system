@@ -125,7 +125,7 @@ export function RoleProfilesSection() {
       </CardContent>
 
       <Dialog
-        size={editing?.mode === 'delete' ? 'compact' : 'form'}
+        size={editing?.mode === 'delete' ? 'confirmation' : 'form'}
         open={editing !== null}
         onOpenChange={(o) => !o && setEditing(null)}
       >
