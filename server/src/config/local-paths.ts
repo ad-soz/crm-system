@@ -2,7 +2,7 @@ import { homedir } from 'os';
 import { join } from 'path';
 
 // Private, per-user folder for secrets and data. On Windows this is
-// %LOCALAPPDATA%\CRM, which is not synced by OneDrive and is readable only by
+// %LOCALAPPDATA%\CRM, which is outside the project folder and is readable only by
 // this user (plus SYSTEM and administrators). Override with CRM_DATA_DIR.
 export function crmDataDir(): string {
   if (process.env.CRM_DATA_DIR) return process.env.CRM_DATA_DIR;

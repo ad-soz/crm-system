@@ -46,7 +46,7 @@ export function useCompany(id: string | undefined) {
 /** A company as the dropdowns need it: its id and name only. */
 export type CompanyOption = Pick<Company, 'id' | 'name'>;
 /** A person as the dropdowns need them: id and name only. */
-export type PersonOption = Pick<Person, 'id' | 'firstName' | 'lastName'>;
+export type PersonOption = Pick<Person, 'id' | 'firstName' | 'lastName' | 'companyId'>;
 
 // The dropdowns in the forms (and the company filter on People) only show names, so they ask the server
 // for names only (fields=options), not each record's industries, counts, company and owner.

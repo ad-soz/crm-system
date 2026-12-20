@@ -244,4 +244,53 @@ describe('DealsService', () => {
     prisma.deal.delete.mockResolvedValue({});
     expect((await service.remove('1')).success).toBe(true);
   });
+
+  describe("a deal's person must be at the deal's company", () => {
+    const ann = { id: 'p1', firstName: 'Ann', lastName: 'Lee', companyId: 'co-acme' };
+
+    beforeEach(() => {
+      prisma.company.findUnique.mockImplementation(({ where }: any) =>
+        Promise.resolve({ id: where.id, name: where.id === 'co-acme' ? 'Acme' : 'Globex' }),
+      );
+      prisma.person.findUnique.mockResolvedValue(ann);
+      prisma.deal.create.mockResolvedValue({ id: 'd1' });
+      prisma.deal.update.mockResolvedValue({ id: 'd1' });
+    });
+
+    it('creates a deal whose person is at its company', async () => {
+      await service.create({ title: 'ERP', amount: 1, companyId: 'co-acme', personId: 'p1' }, 'user-1');
+      expect(prisma.deal.create).toHaveBeenCalled();
+    });
+
+    it('refuses a person from another company, and says why', async () => {
+      await expect(
+        service.create({ title: 'ERP', amount: 1, companyId: 'co-globex', personId: 'p1' }, 'user-1'),
+      ).rejects.toThrow("Ann Lee isn't at Globex, the company on this deal.");
+      expect(prisma.deal.create).not.toHaveBeenCalled();
+    });
+
+    it('refuses a person on a deal with no company', async () => {
+      await expect(service.create({ title: 'ERP', amount: 1, personId: 'p1' }, 'user-1')).rejects.toThrow(
+        "This deal has no company, so Ann Lee can't be linked to it. Add a company to the deal first.",
+      );
+    });
+
+    it('checks a newly chosen person against the company the deal already has', async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', stageId: 's1', companyId: 'co-globex', personId: null });
+      await expect(service.update('d1', { personId: 'p1' })).rejects.toThrow(BadRequestException);
+      expect(prisma.deal.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps an existing person when other fields are saved, even if they no longer fit', async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', stageId: 's1', companyId: 'co-globex', personId: 'p1' });
+      await service.update('d1', { title: 'Renamed', companyId: 'co-globex', personId: 'p1' });
+      expect(prisma.deal.update).toHaveBeenCalled();
+    });
+
+    it("lets the deal move to another company, keeping its person", async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', stageId: 's1', companyId: 'co-acme', personId: 'p1' });
+      await service.update('d1', { companyId: 'co-globex' });
+      expect(prisma.deal.update).toHaveBeenCalled();
+    });
+  });
 });

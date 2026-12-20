@@ -7,6 +7,7 @@ import { ALL_PERMISSIONS } from '../permissions/permissions';
 import { hideUnviewable } from '../permissions/visibility';
 import { CreateDealDto } from './dto/create-deal.dto';
 import { UpdateDealDto } from './dto/update-deal.dto';
+import { assertPersonFitsDeal } from './person-deal-link';
 
 /** Who is making a change, as recorded in history. */
 export interface ActingUser {
@@ -26,6 +27,7 @@ export class DealsService {
 
   async create(dto: CreateDealDto, currentUserId: string) {
     await this.validateRefs(dto.companyId, dto.personId);
+    if (dto.personId) await assertPersonFitsDeal(this.prisma, dto.personId, dto.companyId);
     // Default the stage from the list when the caller doesn't choose one.
     const stageId = dto.stageId ?? (await this.ref.defaultId('dealStage'));
     await this.stageRules.assertAllowed({ targetStageId: stageId });
@@ -112,6 +114,11 @@ export class DealsService {
   async update(id: string, dto: UpdateDealDto, user?: ActingUser) {
     const existing = await this.ensureExists(id);
     await this.validateRefs(dto.companyId, dto.personId);
+    // Only a newly chosen person is checked. Changing the deal's company keeps its current person.
+    if (dto.personId && dto.personId !== existing.personId) {
+      const companyId = dto.companyId !== undefined ? dto.companyId : existing.companyId;
+      await assertPersonFitsDeal(this.prisma, dto.personId, companyId);
+    }
 
     // The comment belongs in the history, not on the deal itself.
     const { stageComment, ...fields } = dto;

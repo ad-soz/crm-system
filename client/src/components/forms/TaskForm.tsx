@@ -1,5 +1,7 @@
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { Notice } from '@/components/ui/notice';
+import { dealsForPerson } from '@/lib/personDealLinks';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -81,6 +83,7 @@ export function TaskForm({
     register,
     handleSubmit,
     watch,
+    getValues,
     setValue,
     formState: { errors },
   } = useForm<TaskFormValues>({
@@ -97,6 +100,21 @@ export function TaskForm({
       contactId: fixedContactId ?? initial?.contactId ?? '',
     },
   });
+
+  // Once a person is picked, offer only the deals at that person's company. The deal
+  // already saved on the task stays on offer, so older tasks can still be edited.
+  const personId = watch('personId');
+  const person = personId ? (people ?? []).find((p) => p.id === personId) : undefined;
+  const dealOptions = useMemo(
+    () => dealsForPerson(deals?.data ?? [], person, initial?.personId === personId ? initial?.dealId : undefined),
+    [deals, person, personId, initial?.personId, initial?.dealId],
+  );
+
+  useEffect(() => {
+    if (!showAssociations || !person || !deals) return;
+    const dealId = getValues('dealId');
+    if (dealId && !dealOptions.some((d) => d.id === dealId)) setValue('dealId', '');
+  }, [showAssociations, person, deals, dealOptions, getValues, setValue]);
 
   // When editing a task that came from a contact, say so and let the link be removed.
   const cameFrom = !fixedContactId ? initial?.contact : null;
@@ -177,9 +195,14 @@ export function TaskForm({
             <Select
               id="t-dealId"
               placeholder="None"
-              options={(deals?.data ?? []).map((d) => ({ value: d.id, label: d.title }))}
+              options={dealOptions.map((d) => ({ value: d.id, label: d.title }))}
               {...register('dealId')}
             />
+            {person && dealOptions.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                {person.companyId ? "No deals at this person's company." : "This person isn't linked to a company, so no deals can be chosen."}
+              </p>
+            )}
           </div>
         </div>
       )}

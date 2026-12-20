@@ -11,7 +11,7 @@ import { crmDataDir } from '../config/local-paths';
  * A backup is a consistent copy of the live database made with SQLite's
  * VACUUM INTO, which is safe while the app is running. Every copy is opened and
  * integrity-checked before it is kept. Backups live in the private CRM folder,
- * not the OneDrive-synced project folder, because they contain customer data.
+ * not the project folder, because they contain customer data.
  *
  * A backup problem must never stop the app ("the application must always run"):
  * the scheduled path catches and records every error.

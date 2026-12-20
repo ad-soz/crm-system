@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
+import { peopleForCompany } from '@/lib/personDealLinks';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,8 @@ export function DealForm({
     register,
     handleSubmit,
     watch,
+    getValues,
+    setValue,
     setError,
     setFocus,
     formState: { errors },
@@ -67,6 +70,23 @@ export function DealForm({
   useEffect(() => {
     if (autoFocusTitle) setFocus('title', { shouldSelect: true });
   }, [autoFocusTitle, setFocus]);
+
+  // Only people at the deal's company can be chosen. When editing, the person already on
+  // the deal stays on offer: older links are kept, even if the deal moves company.
+  const companyId = watch('companyId');
+  const savedPersonId = initial?.id ? initial.personId : undefined;
+  const personOptions = useMemo(
+    () => peopleForCompany(people ?? [], companyId, savedPersonId),
+    [people, companyId, savedPersonId],
+  );
+
+  useEffect(() => {
+    if (!people) return;
+    // Only clear a person known not to fit; anyone not in the list is left for the server to check.
+    const personId = getValues('personId');
+    const known = !!personId && people.some((p) => p.id === personId);
+    if (known && !personOptions.some((p) => p.id === personId)) setValue('personId', '');
+  }, [people, personOptions, getValues, setValue]);
 
   // Editing an existing deal and picking a different stage is a stage move: it needs a reason.
   const chosenStage = watch('stageId');
@@ -119,9 +139,14 @@ export function DealForm({
           <Select
             id="d-personId"
             placeholder="None"
-            options={(people ?? []).map((c) => ({ value: c.id, label: `${c.firstName} ${c.lastName}` }))}
+            options={personOptions.map((c) => ({ value: c.id, label: `${c.firstName} ${c.lastName}` }))}
             {...register('personId')}
           />
+          {people && personOptions.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              {companyId ? 'Nobody at this company yet.' : 'Choose a company to pick a person from it.'}
+            </p>
+          )}
         </div>
       </div>
       {moving && (

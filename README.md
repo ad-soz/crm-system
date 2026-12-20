@@ -100,7 +100,7 @@ Because Prisma can drop triggers when it recreates a table during a migration, t
 
 ## Secrets and data
 
-Nothing secret is kept in the project folder, which is synced by OneDrive. Everything sensitive lives in `%LOCALAPPDATA%\CRM`, which only your Windows account (plus SYSTEM and administrators) can read:
+Nothing secret is kept in the project folder. Everything sensitive lives in `%LOCALAPPDATA%\CRM`, which only your Windows account (plus SYSTEM and administrators) can read:
 
 | File | Contents |
 | ---- | -------- |

@@ -27,7 +27,7 @@ import { crmEnvFile } from './config/local-paths';
 
 @Module({
   imports: [
-    // Secrets come from the private CRM folder first (not synced by OneDrive),
+    // Secrets come from the private CRM folder first (outside the project folder),
     // then server/.env for non-secret settings such as DATABASE_URL.
     ConfigModule.forRoot({ isGlobal: true, envFilePath: [crmEnvFile(), '.env'] }),
     PrismaModule,

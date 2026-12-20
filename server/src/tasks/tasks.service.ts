@@ -4,6 +4,7 @@ import { ReferenceDataService } from '../reference-data/reference-data.service';
 import { classifyDbError } from '../reference-data/guards';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { assertPersonFitsDeal } from '../deals/person-deal-link';
 
 interface TaskFilters {
   statusId?: string;
@@ -21,6 +22,10 @@ export class TasksService {
 
   async create(dto: CreateTaskDto, currentUserId: string) {
     const { personId, dealId } = await this.resolveLinks(dto.contactId, dto.personId, dto.dealId);
+    const contact = dto.contactId
+      ? await this.prisma.contact.findUnique({ where: { id: dto.contactId }, select: { personId: true, dealId: true } })
+      : null;
+    await this.checkPersonFitsDeal(personId, dealId, contact);
     const [statusId, priorityId] = await Promise.all([
       dto.statusId ? Promise.resolve(dto.statusId) : this.ref.defaultId('taskStatus'),
       dto.priorityId ? Promise.resolve(dto.priorityId) : this.ref.defaultId('taskPriority'),
@@ -89,6 +94,10 @@ export class TasksService {
       const links = await this.resolveLinks(contactId, personId, dealId, copyFromContact);
       data.personId = links.personId ?? null;
       data.dealId = links.dealId ?? null;
+      const contact = copyFromContact && contactId
+        ? await this.prisma.contact.findUnique({ where: { id: contactId }, select: { personId: true, dealId: true } })
+        : null;
+      await this.checkPersonFitsDeal(data.personId, data.dealId, contact ?? existing);
     }
     if (dto.dueDate) data.dueDate = new Date(dto.dueDate);
 
@@ -154,6 +163,23 @@ export class TasksService {
       }
     }
     return { personId, dealId };
+  }
+
+  /**
+   * A person may only be linked to a deal at their own company. The pair is not checked
+   * when it is the one already in place (`unchanged`: the task before this edit, or the
+   * contact it follows up), so links made before this rule keep working.
+   */
+  private async checkPersonFitsDeal(
+    personId: string | null | undefined,
+    dealId: string | null | undefined,
+    unchanged?: { personId: string | null; dealId: string | null } | null,
+  ) {
+    if (!personId || !dealId) return;
+    if (unchanged && unchanged.personId === personId && unchanged.dealId === dealId) return;
+    const deal = await this.prisma.deal.findUnique({ where: { id: dealId }, select: { companyId: true } });
+    if (!deal) return; // A missing deal is reported by resolveLinks.
+    await assertPersonFitsDeal(this.prisma, personId, deal.companyId);
   }
 
   private include = {

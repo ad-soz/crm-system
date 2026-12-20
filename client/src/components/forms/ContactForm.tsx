@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,6 +9,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { DialogFooter } from '@/components/ui/dialog';
 import { useAllPeople, useDeals, useActiveReferenceValues } from '@/hooks/queries';
+import { dealsForPerson } from '@/lib/personDealLinks';
 
 const schema = z
   .object({
@@ -46,6 +48,9 @@ export function ContactForm({
   const {
     register,
     handleSubmit,
+    watch,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(schema),
@@ -57,6 +62,17 @@ export function ContactForm({
       dealId: fixedDealId ?? '',
     },
   });
+
+  // Once a person is picked, offer only the deals at that person's company.
+  const personId = watch('personId');
+  const person = personId ? (people ?? []).find((p) => p.id === personId) : undefined;
+  const dealOptions = useMemo(() => dealsForPerson(deals?.data ?? [], person), [deals, person]);
+
+  useEffect(() => {
+    if (!showAssociations || !person || !deals) return;
+    const dealId = getValues('dealId');
+    if (dealId && !dealOptions.some((d) => d.id === dealId)) setValue('dealId', '');
+  }, [showAssociations, person, deals, dealOptions, getValues, setValue]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -94,9 +110,14 @@ export function ContactForm({
             <Select
               id="dealId"
               placeholder="None"
-              options={(deals?.data ?? []).map((d) => ({ value: d.id, label: d.title }))}
+              options={dealOptions.map((d) => ({ value: d.id, label: d.title }))}
               {...register('dealId')}
             />
+            {person && dealOptions.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                {person.companyId ? "No deals at this person's company." : "This person isn't linked to a company, so no deals can be chosen."}
+              </p>
+            )}
           </div>
         </div>
       )}

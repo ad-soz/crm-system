@@ -28,7 +28,7 @@ export class PeopleService {
     });
   }
 
-  /** `options` is for dropdowns: just each person's id and name, without their company and owner. */
+  /** `options` is for dropdowns: each person's id, name and company id, without the company and owner records. */
   async findAll(page = 1, limit = 20, search?: string, companyId?: string, options = false) {
     const skip = (page - 1) * limit;
     const where: any = {};
@@ -48,7 +48,7 @@ export class PeopleService {
           skip,
           take: limit,
           orderBy: { createdAt: 'desc' },
-          select: { id: true, firstName: true, lastName: true },
+          select: { id: true, firstName: true, lastName: true, companyId: true },
         }),
         this.prisma.person.count({ where }),
       ]);

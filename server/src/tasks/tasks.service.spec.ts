@@ -143,4 +143,47 @@ describe('TasksService', () => {
     prisma.task.delete.mockResolvedValue({});
     expect((await service.remove('1')).success).toBe(true);
   });
+
+  describe("a task's person must be at the company of its deal", () => {
+    const ann = { id: 'p1', firstName: 'Ann', lastName: 'Lee', companyId: 'co-acme' };
+
+    beforeEach(() => {
+      prisma.company = { findUnique: jest.fn().mockResolvedValue({ name: 'Globex' }) };
+      prisma.person.findUnique.mockResolvedValue(ann);
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd-globex', companyId: 'co-globex' });
+      prisma.task.create.mockResolvedValue({ id: 't1' });
+      prisma.task.update.mockResolvedValue({ id: 't1' });
+    });
+
+    it('refuses a new task about a person and a deal at another company', async () => {
+      await expect(service.create({ title: 'Call', personId: 'p1', dealId: 'd-globex' }, 'user-1')).rejects.toThrow(
+        "Ann Lee isn't at Globex, the company on this deal.",
+      );
+      expect(prisma.task.create).not.toHaveBeenCalled();
+    });
+
+    it('allows a task about a person and a deal at their company', async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd-acme', companyId: 'co-acme' });
+      await service.create({ title: 'Call', personId: 'p1', dealId: 'd-acme' }, 'user-1');
+      expect(prisma.task.create).toHaveBeenCalled();
+    });
+
+    it('still lets a follow-up copy the person and deal of an older contact', async () => {
+      prisma.contact.findUnique.mockResolvedValue({ id: 'c1', personId: 'p1', dealId: 'd-globex' });
+      await service.create({ title: 'Follow up', contactId: 'c1' }, 'user-1');
+      expect(prisma.task.create.mock.calls[0][0].data).toMatchObject({ personId: 'p1', dealId: 'd-globex' });
+    });
+
+    it('lets an older task be saved with its links unchanged', async () => {
+      prisma.task.findUnique.mockResolvedValue({ id: 't1', personId: 'p1', dealId: 'd-globex', contactId: null });
+      await service.update('t1', { title: 'Renamed', personId: 'p1', dealId: 'd-globex' });
+      expect(prisma.task.update).toHaveBeenCalled();
+    });
+
+    it('refuses an edit that links the task to a deal at another company', async () => {
+      prisma.task.findUnique.mockResolvedValue({ id: 't1', personId: 'p1', dealId: null, contactId: null });
+      await expect(service.update('t1', { dealId: 'd-globex' })).rejects.toThrow("Ann Lee isn't at Globex");
+      expect(prisma.task.update).not.toHaveBeenCalled();
+    });
+  });
 });

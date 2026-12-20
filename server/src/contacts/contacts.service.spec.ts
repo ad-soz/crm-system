@@ -21,6 +21,7 @@ describe('ContactsService', () => {
       },
       person: { findUnique: jest.fn() },
       deal: { findUnique: jest.fn() },
+      company: { findUnique: jest.fn() },
     };
     ref = { defaultId: jest.fn().mockResolvedValue('type-call') };
 
@@ -64,17 +65,43 @@ describe('ContactsService', () => {
 
     it('logs a contact made from a deal against the deal, its person and its company', async () => {
       prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: 'co1' });
-      prisma.person.findUnique.mockResolvedValue({ id: 'p1', companyId: 'co-other' });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', firstName: 'Ann', lastName: 'Lee', companyId: 'co1' });
       await service.create({ subject: 'Note', dealId: 'd1' }, 'user-1');
-      // The deal's company wins over the person's.
       expect(data()).toMatchObject({ dealId: 'd1', personId: 'p1', companyId: 'co1', userId: 'user-1' });
     });
 
-    it("uses the person's company when the deal has none", async () => {
-      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: null });
-      prisma.person.findUnique.mockResolvedValue({ id: 'p1', companyId: 'co2' });
+    it("leaves off the deal's person when they are not at the deal's company", async () => {
+      // A link made before the rule; it is not copied onto new contacts.
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: 'co1' });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', firstName: 'Ann', lastName: 'Lee', companyId: 'co-other' });
       await service.create({ subject: 'Note', dealId: 'd1' }, 'user-1');
-      expect(data()).toMatchObject({ dealId: 'd1', personId: 'p1', companyId: 'co2' });
+      expect(data()).toMatchObject({ dealId: 'd1', personId: undefined, companyId: 'co1' });
+    });
+
+    it("leaves off the deal's person when the deal has no company", async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: 'p1', companyId: null });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p1', firstName: 'Ann', lastName: 'Lee', companyId: 'co2' });
+      await service.create({ subject: 'Note', dealId: 'd1' }, 'user-1');
+      expect(data()).toMatchObject({ dealId: 'd1', personId: undefined, companyId: undefined });
+    });
+
+    it("refuses a chosen person who is not at the deal's company, and says why", async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: null, companyId: 'co1' });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p9', firstName: 'Ann', lastName: 'Lee', companyId: 'co2' });
+      prisma.company.findUnique.mockResolvedValue({ name: 'Acme' });
+      await expect(service.create({ subject: 'Note', dealId: 'd1', personId: 'p9' }, 'user-1')).rejects.toThrow(
+        "Ann Lee isn't at Acme, the company on this deal.",
+      );
+      expect(prisma.contact.create).not.toHaveBeenCalled();
+    });
+
+    it('refuses a chosen person with no company on a deal', async () => {
+      prisma.deal.findUnique.mockResolvedValue({ id: 'd1', personId: null, companyId: 'co1' });
+      prisma.person.findUnique.mockResolvedValue({ id: 'p9', firstName: 'Ann', lastName: 'Lee', companyId: null });
+      prisma.company.findUnique.mockResolvedValue({ name: 'Acme' });
+      await expect(service.create({ subject: 'Note', dealId: 'd1', personId: 'p9' }, 'user-1')).rejects.toThrow(
+        "Ann Lee isn't linked to a company, so they can't be linked to a deal at Acme.",
+      );
     });
 
     it('keeps the person the caller names, and still takes the company from the deal', async () => {

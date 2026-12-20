@@ -4,6 +4,7 @@ import { ReferenceDataService } from '../reference-data/reference-data.service';
 import { classifyDbError } from '../reference-data/guards';
 import { CreateContactDto } from './dto/create-contact.dto';
 import { UpdateContactDto } from './dto/update-contact.dto';
+import { assertPersonFitsDeal, personDealMismatch } from '../deals/person-deal-link';
 
 @Injectable()
 export class ContactsService {
@@ -110,11 +111,21 @@ export class ContactsService {
       deal = await this.prisma.deal.findUnique({ where: { id: dealId } });
       if (!deal) throw new BadRequestException('Referenced deal does not exist');
     }
-    const resolvedPersonId = personId ?? deal?.personId ?? undefined;
+    let resolvedPersonId = personId ?? deal?.personId ?? undefined;
     let person: { companyId: string | null } | null = null;
     if (resolvedPersonId) {
       person = await this.prisma.person.findUnique({ where: { id: resolvedPersonId } });
       if (!person && personId) throw new BadRequestException('Referenced person does not exist');
+    }
+    // A person may only be linked to a deal at their own company. A chosen person who
+    // doesn't fit is refused; the deal's own person, filled in here, is simply left off.
+    if (person && deal) {
+      if (personId) {
+        await assertPersonFitsDeal(this.prisma, personId, deal.companyId);
+      } else if (await personDealMismatch(this.prisma, resolvedPersonId!, deal.companyId)) {
+        person = null;
+        resolvedPersonId = undefined;
+      }
     }
     return {
       personId: person ? resolvedPersonId : undefined,

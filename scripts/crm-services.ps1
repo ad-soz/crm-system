@@ -78,7 +78,7 @@ switch ($Action) {
     $user = "$env:USERDOMAIN\$env:USERNAME"
     $taskAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $launchArgs -WorkingDirectory $root
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
-    $trigger.Delay = 'PT30S'   # let sign-in and OneDrive settle first
+    $trigger.Delay = 'PT30S'   # let sign-in settle first
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
       -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew `
       -RestartCount 10 -RestartInterval (New-TimeSpan -Minutes 1)
