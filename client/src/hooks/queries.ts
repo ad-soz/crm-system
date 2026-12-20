@@ -351,3 +351,40 @@ export function usePermissionCatalog(enabled = true) {
     enabled,
   });
 }
+
+// ---- Hierarchies ----
+export interface HierarchyListParams {
+  typeId?: string;
+  subtypeId?: string;
+}
+export const hierarchiesQuery = (params: HierarchyListParams = {}) => ({
+  queryKey: ['hierarchies', params] as const,
+  queryFn: async () => (await api.get<import('@/types').Hierarchy[]>('/hierarchies', { params })).data,
+});
+export function useHierarchies(params: HierarchyListParams = {}) {
+  return useQuery(hierarchiesQuery(params));
+}
+export function useHierarchy(id: string | undefined) {
+  return useQuery({
+    queryKey: ['hierarchy', id],
+    queryFn: async () => (await api.get<import('@/types').HierarchyDetail>(`/hierarchies/${id}`)).data,
+    enabled: !!id,
+  });
+}
+
+/** Firms or people whose name matches what was typed, for picking one to place. Nothing until 1 character is typed. */
+export function useNameSearch(kind: 'person' | 'company', search: string) {
+  const term = search.trim();
+  return useQuery({
+    queryKey: ['name-search', kind, term],
+    queryFn: async () => {
+      const url = kind === 'person' ? '/people' : '/companies';
+      const res = await api.get<Paginated<{ id: string; name?: string; firstName?: string; lastName?: string; companyId?: string | null }>>(url, {
+        params: { search: term, limit: 20, fields: 'options' },
+      });
+      return res.data.data;
+    },
+    enabled: term.length > 0,
+    staleTime: 30_000,
+  });
+}

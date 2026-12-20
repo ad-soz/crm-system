@@ -2,7 +2,8 @@
 // the client's Reference Data settings page are all built from this.
 
 export interface ExtraFlag {
-  key: 'outcome' | 'winChance' | 'isDone' | 'icon';
+  /** `hierarchyTypeId`: the hierarchy type a sub-type belongs to (required when adding one). */
+  key: 'outcome' | 'winChance' | 'isDone' | 'icon' | 'hierarchyTypeId';
   label: string;
 }
 
@@ -14,7 +15,9 @@ export interface ListConfig {
     | 'dealStage'
     | 'contactType'
     | 'taskStatus'
-    | 'taskPriority';
+    | 'taskPriority'
+    | 'hierarchyType'
+    | 'hierarchySubtype';
   label: string;
   /** Singular noun for messages. */
   noun: string;
@@ -70,6 +73,22 @@ export const LISTS: ListConfig[] = [
     noun: 'task priority',
     required: true,
     extra: [],
+  },
+  {
+    key: 'hierarchy-types',
+    model: 'hierarchyType',
+    label: 'Hierarchy types',
+    noun: 'hierarchy type',
+    required: false,
+    extra: [],
+  },
+  {
+    key: 'hierarchy-subtypes',
+    model: 'hierarchySubtype',
+    label: 'Hierarchy sub-types',
+    noun: 'hierarchy sub-type',
+    required: false,
+    extra: [{ key: 'hierarchyTypeId', label: 'Type' }],
   },
 ];
 

@@ -56,6 +56,13 @@ function ListCard({ list }: { list: ReferenceListMeta }) {
   const invalidate = useInvalidateReference();
   const { toast } = useToast();
   const [newName, setNewName] = useState('');
+  // Hierarchy sub-types each belong to a hierarchy type, chosen when the sub-type is added.
+  const needsType = list.extra.some((e) => e.key === 'hierarchyTypeId');
+  const { data: typeList } = useReferenceList('hierarchy-types', needsType);
+  const typeOptions = (typeList?.values ?? []).map((t) => ({ value: t.id, label: t.isActive ? t.name : `${t.name} (retired)` }));
+  const activeTypeOptions = (typeList?.values ?? []).filter((t) => t.isActive).map((t) => ({ value: t.id, label: t.name }));
+  const [newTypeId, setNewTypeId] = useState('');
+  const canAdd = !!newName.trim() && (!needsType || !!newTypeId);
 
   const onError = (err: unknown) => toast(getApiErrorMessage(err), 'error');
   const onOk = (msg: string) => {
@@ -64,9 +71,11 @@ function ListCard({ list }: { list: ReferenceListMeta }) {
   };
 
   const createMutation = useMutation({
-    mutationFn: (name: string) => api.post(`/reference/${list.key}`, { name }),
+    mutationFn: (name: string) =>
+      api.post(`/reference/${list.key}`, needsType ? { name, hierarchyTypeId: newTypeId } : { name }),
     onSuccess: () => {
       setNewName('');
+      setNewTypeId('');
       onOk('Value added');
     },
     onError,
@@ -138,6 +147,7 @@ function ListCard({ list }: { list: ReferenceListMeta }) {
                 value={value}
                 isFirst={index === 0}
                 isLast={index === values.length - 1}
+                typeOptions={typeOptions}
                 onMove={(dir) => move(index, dir)}
                 onChange={(changes) => updateMutation.mutate({ id: value.id, changes })}
                 onRemove={() => {
@@ -159,14 +169,26 @@ function ListCard({ list }: { list: ReferenceListMeta }) {
                   placeholder={`New ${list.noun} name`}
                   onChange={(e) => setNewName(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && newName.trim()) createMutation.mutate(newName.trim());
+                    if (e.key === 'Enter' && canAdd) createMutation.mutate(newName.trim());
                   }}
                 />
               </div>
+              {needsType && (
+                <div className="w-48 space-y-1.5">
+                  <Label htmlFor={`new-${list.key}-type`}>Type</Label>
+                  <Select
+                    id={`new-${list.key}-type`}
+                    value={newTypeId}
+                    placeholder="Choose a type"
+                    options={activeTypeOptions}
+                    onValueChange={setNewTypeId}
+                  />
+                </div>
+              )}
               <Button
                 type="button"
-                disabled={!newName.trim() || createMutation.isPending}
-                onClick={() => createMutation.mutate(newName.trim())}
+                disabled={!canAdd || createMutation.isPending}
+                onClick={() => canAdd && createMutation.mutate(newName.trim())}
               >
                 <Plus className="h-4 w-4" /> Add
               </Button>
@@ -183,6 +205,7 @@ function ValueRow({
   value,
   isFirst,
   isLast,
+  typeOptions,
   onMove,
   onChange,
   onRemove,
@@ -191,6 +214,8 @@ function ValueRow({
   value: ReferenceValue;
   isFirst: boolean;
   isLast: boolean;
+  /** For hierarchy sub-types: the hierarchy types to choose from. */
+  typeOptions: { value: string; label: string }[];
   onMove: (dir: -1 | 1) => void;
   onChange: (changes: Partial<ReferenceValue>) => void;
   onRemove: () => void;
@@ -200,6 +225,7 @@ function ValueRow({
   const supportsChance = list.extra.some((e) => e.key === 'winChance');
   const supportsDone = list.extra.some((e) => e.key === 'isDone');
   const supportsIcon = list.extra.some((e) => e.key === 'icon');
+  const supportsType = list.extra.some((e) => e.key === 'hierarchyTypeId');
   // A locally-editable name that commits on blur, so typing isn't interrupted.
   const [name, setName] = useState(value.name);
   const [chance, setChance] = useState(String(value.winChance ?? 0));
@@ -253,6 +279,16 @@ function ValueRow({
           options={ICON_OPTIONS}
           onValueChange={(v) => onChange({ icon: (v || null) as ReferenceValue['icon'] })}
           className="h-8 w-32"
+        />
+      )}
+
+      {supportsType && (
+        <Select
+          aria-label={`Type for ${value.name}`}
+          value={value.hierarchyTypeId ?? ''}
+          options={typeOptions}
+          onValueChange={(v) => v && onChange({ hierarchyTypeId: v })}
+          className="h-8 w-40"
         />
       )}
 

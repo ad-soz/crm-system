@@ -20,6 +20,8 @@ export const ADMIN_PERMISSIONS = [
   { key: 'audit.view', label: 'View audit log', description: 'See who changed what, and when, on every record' },
   { key: 'datamodel.view', label: 'View data model', description: 'See the data model diagram' },
   { key: 'datamodel.edit', label: 'Edit data model', description: 'Change the database structure (only when schema editing is switched on)' },
+  { key: 'hierarchies.view', label: 'View hierarchies', description: 'See the hierarchies and who is placed in them' },
+  { key: 'hierarchies.manage', label: 'Manage hierarchies', description: 'Create, rename, and retire hierarchies, and place people and firms in them' },
 ] as const;
 
 export const AREA_LABELS: Record<Area, string> = {
@@ -46,6 +48,7 @@ export const SALES_REP_PERMISSIONS: string[] = [
   'data.import',
   'data.export',
   'datamodel.view',
+  'hierarchies.view',
 ];
 
 // Everyone who is signed in can read the lists (forms need them); only
@@ -63,6 +66,7 @@ export function normalizePermissions(input: unknown): string[] {
     if (ACTIONS.some((a) => a !== 'view' && set.has(`${area}.${a}`))) set.add(`${area}.view`);
   }
   if (set.has('datamodel.edit')) set.add('datamodel.view');
+  if (set.has('hierarchies.manage')) set.add('hierarchies.view');
   return ALL_PERMISSIONS.filter((p) => set.has(p));
 }
 

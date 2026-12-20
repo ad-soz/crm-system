@@ -66,6 +66,8 @@ describe('ReferenceDataService', () => {
         'contact-types',
         'task-statuses',
         'task-priorities',
+        'hierarchy-types',
+        'hierarchy-subtypes',
       ]);
 
       const industries = lists.find((l) => l.key === 'industries')!;

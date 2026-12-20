@@ -47,6 +47,7 @@ model Company {
   deals Deal[] @relation("CompanyToDeal")
   contacts Contact[] @relation("CompanyToContact")
   industries CompanyIndustry[] @relation("CompanyToCompanyIndustry")
+  hierarchyMemberships HierarchyMember[] @relation("CompanyToHierarchyMember")
 
   @@map("companies")
 }
@@ -68,6 +69,7 @@ model Person {
   contacts Contact[] @relation("ContactToPerson")
   tasks Task[] @relation("PersonToTask")
   deals Deal[] @relation("PersonToDeal")
+  hierarchyMemberships HierarchyMember[] @relation("PersonToHierarchyMember")
 
   @@map("people")
 }
@@ -307,4 +309,76 @@ model AuditActor {
   setAt String @map("set_at")
 
   @@map("audit_actor")
+}
+
+// ---- Hierarchies ----
+// A hierarchy is a named structure of firms and people (for example a finance
+// approval chain, line management, or one project's team). Each placement has
+// at most one parent in its hierarchy; a person or firm can be in many hierarchies.
+
+/// Reference list: the kinds of hierarchy (Finance, Line, Project, ...).
+model HierarchyType {
+  id          String             @id @default(uuid())
+  name        String
+  colour      String             @default("secondary")
+  sortOrder   Int                @default(0) @map("sort_order")
+  isActive    Boolean            @default(true) @map("is_active")
+  subtypes    HierarchySubtype[] @relation("HierarchyTypeToSubtype")
+  hierarchies Hierarchy[]        @relation("HierarchyToType")
+
+  @@map("hierarchy_types")
+}
+
+/// Reference list: a finer kind within a type, such as one project under Project.
+model HierarchySubtype {
+  id              String        @id @default(uuid())
+  name            String
+  colour          String        @default("secondary")
+  sortOrder       Int           @default(0) @map("sort_order")
+  isActive        Boolean       @default(true) @map("is_active")
+  hierarchyTypeId String        @map("hierarchy_type_id")
+  hierarchyType   HierarchyType @relation("HierarchyTypeToSubtype", fields: [hierarchyTypeId], references: [id], onDelete: Restrict)
+  hierarchies     Hierarchy[]   @relation("HierarchyToSubtype")
+
+  @@index([hierarchyTypeId])
+  @@map("hierarchy_subtypes")
+}
+
+model Hierarchy {
+  id        String            @id @default(uuid())
+  name      String
+  typeId    String            @map("type_id")
+  subtypeId String?           @map("subtype_id")
+  isActive  Boolean           @default(true) @map("is_active")
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  type      HierarchyType     @relation("HierarchyToType", fields: [typeId], references: [id], onDelete: Restrict)
+  subtype   HierarchySubtype? @relation("HierarchyToSubtype", fields: [subtypeId], references: [id], onDelete: Restrict)
+  members   HierarchyMember[] @relation("HierarchyToMember")
+
+  @@index([typeId])
+  @@index([subtypeId])
+  @@map("hierarchies")
+}
+
+/// One firm or one person placed in a hierarchy, under an optional parent placement.
+model HierarchyMember {
+  id          String            @id @default(uuid())
+  hierarchyId String            @map("hierarchy_id")
+  parentId    String?           @map("parent_id")
+  personId    String?           @map("person_id")
+  companyId   String?           @map("company_id")
+  createdAt   DateTime          @default(now())
+  hierarchy   Hierarchy         @relation("HierarchyToMember", fields: [hierarchyId], references: [id], onDelete: Cascade)
+  parent      HierarchyMember?  @relation("MemberToParent", fields: [parentId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  children    HierarchyMember[] @relation("MemberToParent")
+  person      Person?           @relation("PersonToHierarchyMember", fields: [personId], references: [id], onDelete: Cascade)
+  company     Company?          @relation("CompanyToHierarchyMember", fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([hierarchyId, personId])
+  @@unique([hierarchyId, companyId])
+  @@index([parentId])
+  @@index([personId])
+  @@index([companyId])
+  @@map("hierarchy_members")
 }

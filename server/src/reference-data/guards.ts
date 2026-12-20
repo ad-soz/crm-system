@@ -38,6 +38,16 @@ export const REF_TABLES: RefTable[] = [
   { table: 'contact_types', noun: 'contact type', required: true, consumers: [{ table: 'contacts', column: 'type_id' }] },
   { table: 'task_statuses', noun: 'task status', required: true, consumers: [{ table: 'tasks', column: 'status_id' }] },
   { table: 'task_priorities', noun: 'task priority', required: true, consumers: [{ table: 'tasks', column: 'priority_id' }] },
+  {
+    table: 'hierarchy_types',
+    noun: 'hierarchy type',
+    required: false,
+    consumers: [
+      { table: 'hierarchies', column: 'type_id' },
+      { table: 'hierarchy_subtypes', column: 'hierarchy_type_id' },
+    ],
+  },
+  { table: 'hierarchy_subtypes', noun: 'hierarchy sub-type', required: false, consumers: [{ table: 'hierarchies', column: 'subtype_id' }] },
 ];
 
 /** Fields that can be switched between one value and several in the UI. */

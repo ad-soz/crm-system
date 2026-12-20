@@ -15,3 +15,8 @@ After a change builds successfully (`npm run build` from the repo root) and its 
 ## Testing
 
 - Run server e2e tests only with `server\scripts\run-e2e.ps1`, which uses a throwaway database. Running `npx jest --config ./test/jest-e2e.json` directly uses `server/.env`, which points at the local CRM database.
+
+## Explanations
+
+- Don't include simple tree or hierarchy diagrams in explanations. Describe structures in words.
+

@@ -12,7 +12,8 @@ describe('SchemaService', () => {
     const names = erd.models.map((m) => m.name).sort();
     expect(names).toEqual([
       'AppSetting', 'AuditActor', 'AuditLog', 'Company', 'CompanyIndustry', 'Contact', 'ContactType', 'Deal', 'DealStage',
-      'DealStageChange', 'Industry', 'Person', 'ReferenceFieldSetting', 'RoleProfile', 'Task', 'TaskPriority', 'TaskStatus', 'User',
+      'DealStageChange', 'Hierarchy', 'HierarchyMember', 'HierarchySubtype', 'HierarchyType', 'Industry', 'Person', 'PersonContact',
+      'ReferenceFieldSetting', 'RoleProfile', 'Task', 'TaskPriority', 'TaskStatus', 'User',
     ]);
   });
 

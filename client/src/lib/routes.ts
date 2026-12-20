@@ -6,6 +6,7 @@ import {
   contactsQuery,
   dashboardQuery,
   dealsQuery,
+  hierarchiesQuery,
   peopleQuery,
   referenceListQuery,
   tasksQuery,
@@ -28,6 +29,8 @@ export const Pages = {
   Reports: lazyPage(() => import('@/pages/Reports')),
   Tasks: lazyPage(() => import('@/pages/Tasks')),
   Contacts: lazyPage(() => import('@/pages/Contacts')),
+  Hierarchies: lazyPage(() => import('@/pages/Hierarchies')),
+  HierarchyDetail: lazyPage(() => import('@/pages/HierarchyDetail')),
   Analyse: lazyPage(() => import('@/pages/Analyse')),
   Account: lazyPage(() => import('@/pages/Account')),
   ReferenceData: lazyPage(() => import('@/pages/ReferenceData')),
@@ -89,6 +92,12 @@ export function prefetchRoute(key: string, can: (permission: string) => boolean)
       Pages.Contacts.preload();
       warm(contactsQuery({}));
       warm(referenceListQuery('contact-types'));
+      break;
+    case 'hierarchies':
+      Pages.Hierarchies.preload();
+      warm(hierarchiesQuery({}));
+      warm(referenceListQuery('hierarchy-types'));
+      warm(referenceListQuery('hierarchy-subtypes'));
       break;
     case 'reports':
       // The report is deliberately re-read every time it opens (so it never shows stale figures), so only its code is warmed.

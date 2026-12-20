@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { BarChart3, Building2, CheckSquare, Contact, Handshake, LayoutDashboard, Settings, Users } from 'lucide-react';
+import { BarChart3, Building2, CheckSquare, Contact, Handshake, LayoutDashboard, Network, Settings, Users } from 'lucide-react';
 
 /**
  * Everything that can appear in the left-hand menu, in the default order. The
@@ -23,5 +23,6 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'reports', to: '/reports', label: 'Reports', icon: BarChart3, permission: 'deals.view' },
   { key: 'tasks', to: '/tasks', label: 'Tasks', icon: CheckSquare, permission: 'tasks.view' },
   { key: 'contacts', to: '/contacts', label: 'Contacts', icon: Contact, permission: 'contacts.view' },
+  { key: 'hierarchies', to: '/hierarchies', label: 'Hierarchies', icon: Network, permission: 'hierarchies.view' },
   { key: 'settings', to: '/settings', label: 'Settings', icon: Settings },
 ];

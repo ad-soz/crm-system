@@ -24,6 +24,8 @@ export interface ReferenceValue {
   isDone?: boolean;
   /** Contact types carry an icon name. */
   icon?: ContactIconName | null;
+  /** Hierarchy sub-types belong to a hierarchy type. */
+  hierarchyTypeId?: string;
   /** Present on list responses: how many records use this value. */
   inUse?: boolean;
   usageCount?: number;
@@ -35,14 +37,16 @@ export type ReferenceListKey =
   | 'deal-stages'
   | 'contact-types'
   | 'task-statuses'
-  | 'task-priorities';
+  | 'task-priorities'
+  | 'hierarchy-types'
+  | 'hierarchy-subtypes';
 
 export interface ReferenceListMeta {
   key: ReferenceListKey;
   label: string;
   noun: string;
   required: boolean;
-  extra: { key: 'outcome' | 'winChance' | 'isDone' | 'icon'; label: string }[];
+  extra: { key: 'outcome' | 'winChance' | 'isDone' | 'icon' | 'hierarchyTypeId'; label: string }[];
   /** Field key for the single/multiple setting, or null if not applicable. */
   multiField: string | null;
   /** Current single-vs-multiple setting, or null if not applicable. */
@@ -456,4 +460,42 @@ export interface AuditEntry {
 export interface AuditPage extends Paginated<AuditEntry> {
   /** When auditing began. Changes before this are not in the log. */
   since: string | null;
+}
+
+// ---- Hierarchies ----
+/** The type or sub-type shown on a hierarchy (from the reference lists). */
+export interface HierarchyKind {
+  id: string;
+  name: string;
+  colour: ReferenceColour;
+  isActive: boolean;
+}
+
+export interface Hierarchy {
+  id: string;
+  name: string;
+  typeId: string;
+  subtypeId: string | null;
+  isActive: boolean;
+  type: HierarchyKind;
+  subtype: HierarchyKind | null;
+  createdAt: string;
+  updatedAt: string;
+  /** On the list: how many firms and people are placed in it. */
+  _count?: { members: number };
+}
+
+/** One firm or one person placed in a hierarchy. `parentId` null means the top level. */
+export interface HierarchyMember {
+  id: string;
+  hierarchyId: string;
+  parentId: string | null;
+  personId: string | null;
+  companyId: string | null;
+  person: { id: string; firstName: string; lastName: string; title?: string | null; companyId: string | null; company: { id: string; name: string } | null } | null;
+  company: { id: string; name: string } | null;
+}
+
+export interface HierarchyDetail extends Hierarchy {
+  members: HierarchyMember[];
 }

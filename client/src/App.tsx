@@ -48,6 +48,8 @@ function App() {
                   <Route path="/reports" element={<RequirePermission permission="deals.view"><Pages.Reports /></RequirePermission>} />
                   <Route path="/tasks" element={<RequirePermission permission="tasks.view"><Pages.Tasks /></RequirePermission>} />
                   <Route path="/contacts" element={<RequirePermission permission="contacts.view"><Pages.Contacts /></RequirePermission>} />
+        <Route path="/hierarchies" element={<RequirePermission permission="hierarchies.view"><Pages.Hierarchies /></RequirePermission>} />
+        <Route path="/hierarchies/:id" element={<RequirePermission permission="hierarchies.view"><Pages.HierarchyDetail /></RequirePermission>} />
                   <Route path="/analyse/:subject" element={<Pages.Analyse />} />
                   <Route path="/settings" element={<Pages.SettingsLayout />}>
                     <Route index element={<Navigate to="profile" replace />} />

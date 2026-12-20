@@ -11,6 +11,8 @@ const EXTRA_COLUMNS: Record<string, string[]> = {
   contactType: ['isDefault', 'icon'],
   taskStatus: ['isDefault', 'isDone'],
   taskPriority: ['isDefault'],
+  hierarchyType: [],
+  hierarchySubtype: ['hierarchyTypeId'],
 };
 
 @Injectable()
@@ -83,15 +85,24 @@ export class ReferenceDataService {
       rows.forEach((r) => map.set(r.industryId, r._count._all));
       return map;
     }
-    const consumer: Record<string, { table: any; column: string }> = {
-      dealStage: { table: this.prisma.deal, column: 'stageId' },
-      contactType: { table: this.prisma.contact, column: 'typeId' },
-      taskStatus: { table: this.prisma.task, column: 'statusId' },
-      taskPriority: { table: this.prisma.task, column: 'priorityId' },
+    const consumers: Record<string, { table: any; column: string }[]> = {
+      dealStage: [{ table: this.prisma.deal, column: 'stageId' }],
+      contactType: [{ table: this.prisma.contact, column: 'typeId' }],
+      taskStatus: [{ table: this.prisma.task, column: 'statusId' }],
+      taskPriority: [{ table: this.prisma.task, column: 'priorityId' }],
+      // A hierarchy type is used by hierarchies and by the sub-types under it.
+      hierarchyType: [
+        { table: this.prisma.hierarchy, column: 'typeId' },
+        { table: this.prisma.hierarchySubtype, column: 'hierarchyTypeId' },
+      ],
+      hierarchySubtype: [{ table: this.prisma.hierarchy, column: 'subtypeId' }],
     };
-    const c = consumer[list.model];
-    const rows = await c.table.groupBy({ by: [c.column], _count: { _all: true } });
-    rows.forEach((r: any) => map.set(r[c.column], r._count._all));
+    for (const c of consumers[list.model]) {
+      const rows = await c.table.groupBy({ by: [c.column], _count: { _all: true } });
+      rows.forEach((r: any) => {
+        if (r[c.column]) map.set(r[c.column], (map.get(r[c.column]) ?? 0) + r._count._all);
+      });
+    }
     return map;
   }
 
@@ -109,6 +120,7 @@ export class ReferenceDataService {
     const list = this.requireList(key);
     const max = await this.model(list).aggregate({ _max: { sortOrder: true } });
     const data = this.allowedData(list, dto);
+    await this.checkHierarchyType(list, data, true);
     this.applyOutcomeChance(list, data, undefined);
     data.sortOrder = (max._max.sortOrder ?? -1) + 1;
     return this.guarded(() => this.model(list).create({ data }));
@@ -118,6 +130,7 @@ export class ReferenceDataService {
     const list = this.requireList(key);
     const existing = await this.ensureValue(list, id);
     const data = this.allowedData(list, dto);
+    await this.checkHierarchyType(list, data, false);
     this.applyOutcomeChance(list, data, existing);
     // Setting one value as the default clears the old one first, so the
     // "one default" index is never momentarily violated.
@@ -137,6 +150,21 @@ export class ReferenceDataService {
     const outcome = (data.outcome as string | undefined) ?? existing?.outcome ?? 'OPEN';
     if (outcome === 'WON') data.winChance = 100;
     else if (outcome === 'LOST') data.winChance = 0;
+  }
+
+  /**
+   * A hierarchy sub-type must belong to a hierarchy type that exists. Retired types are
+   * refused by the database (see guards.ts). Other lists have no such field.
+   */
+  private async checkHierarchyType(list: ListConfig, data: Record<string, unknown>, creating: boolean) {
+    if (list.model !== 'hierarchySubtype') return;
+    const typeId = data.hierarchyTypeId as string | undefined;
+    if (typeId === undefined) {
+      if (creating) throw new BadRequestException('Choose the hierarchy type this sub-type belongs to');
+      return;
+    }
+    const type = await this.prisma.hierarchyType.findUnique({ where: { id: typeId } });
+    if (!type) throw new BadRequestException('That hierarchy type does not exist');
   }
 
   async remove(key: string, id: string) {

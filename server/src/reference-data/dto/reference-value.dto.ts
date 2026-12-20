@@ -48,6 +48,11 @@ export class CreateReferenceValueDto {
   @IsOptional()
   @IsIn(ICONS)
   icon?: string;
+
+  // Hierarchy sub-types only: the hierarchy type the sub-type belongs to.
+  @IsOptional()
+  @IsString()
+  hierarchyTypeId?: string;
 }
 
 export class UpdateReferenceValueDto {
@@ -86,6 +91,11 @@ export class UpdateReferenceValueDto {
   @IsOptional()
   @IsIn(ICONS)
   icon?: string;
+
+  // Hierarchy sub-types only: the hierarchy type the sub-type belongs to.
+  @IsOptional()
+  @IsString()
+  hierarchyTypeId?: string;
 }
 
 export class ReorderDto {
