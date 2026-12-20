@@ -40,6 +40,16 @@ describe('Settings > Test data (e2e)', () => {
     await http().post('/api/setup/seed-data').expect(401);
   });
 
+  it('no longer offers the open "create demo users" or "emergency password reset" endpoints', async () => {
+    await http().post('/api/setup/create-users').expect(404);
+    await http()
+      .post('/api/auth/password-reset/emergency')
+      .send({ email: admin.email, newPassword: 'Taken-over-123!' })
+      .expect(404);
+    // The admin's own password still works.
+    await http().post('/api/auth/login').send({ email: admin.email, password: admin.password }).expect(201);
+  });
+
   it('refuses a signed-in user who cannot manage users', async () => {
     await http().post('/api/setup/seed-data').set(bearer(rep)).expect(403);
   });

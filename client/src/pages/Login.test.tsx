@@ -20,6 +20,13 @@ describe('Login form', () => {
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
   });
 
+  it('offers no self-service password reset or demo users, and points to the administrator', () => {
+    renderWithProviders(<Login />);
+    expect(screen.queryByRole('button', { name: /forgot password/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /create demo users/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/ask your administrator to reset it/i)).toBeInTheDocument();
+  });
+
   it('shows a validation error for an invalid email', async () => {
     renderWithProviders(<Login />);
     await userEvent.type(screen.getByLabelText('Email'), 'not-an-email');
