@@ -48,8 +48,6 @@ function App() {
                   <Route path="/reports" element={<RequirePermission permission="deals.view"><Pages.Reports /></RequirePermission>} />
                   <Route path="/tasks" element={<RequirePermission permission="tasks.view"><Pages.Tasks /></RequirePermission>} />
                   <Route path="/contacts" element={<RequirePermission permission="contacts.view"><Pages.Contacts /></RequirePermission>} />
-        <Route path="/hierarchies" element={<RequirePermission permission="hierarchies.view"><Pages.Hierarchies /></RequirePermission>} />
-        <Route path="/hierarchies/:id" element={<RequirePermission permission="hierarchies.view"><Pages.HierarchyDetail /></RequirePermission>} />
                   <Route path="/analyse/:subject" element={<Pages.Analyse />} />
                   <Route path="/settings" element={<Pages.SettingsLayout />}>
                     <Route index element={<Navigate to="profile" replace />} />
@@ -59,6 +57,8 @@ function App() {
                     <Route path="users" element={<RequirePermission permission="users.manage"><Pages.Users /></RequirePermission>} />
                     <Route path="roles" element={<RequirePermission permission="profiles.manage"><Pages.RoleProfiles /></RequirePermission>} />
                     <Route path="reference-data" element={<RequirePermission permission="reference.manage"><Pages.ReferenceData /></RequirePermission>} />
+          <Route path="hierarchies" element={<RequirePermission permission="hierarchies.view"><Pages.Hierarchies /></RequirePermission>} />
+          <Route path="hierarchies/:id" element={<RequirePermission permission="hierarchies.view"><Pages.HierarchyDetail /></RequirePermission>} />
                     <Route path="backups" element={<RequirePermission permission="backups.manage"><Pages.Backups /></RequirePermission>} />
                     <Route path="audit" element={<RequirePermission permission="audit.view"><Pages.Audit /></RequirePermission>} />
                     <Route path="data-model" element={<RequirePermission permission="datamodel.view"><Pages.DataModel /></RequirePermission>} />

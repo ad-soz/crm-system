@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Database, DatabaseBackup, GitBranch, History, ListChecks, Palette, PanelLeft, ShieldCheck, User, Users, Download } from 'lucide-react';
+import { Database, DatabaseBackup, GitBranch, History, ListChecks, Network, Palette, PanelLeft, ShieldCheck, User, Users, Download } from 'lucide-react';
 
 /**
  * Every page under Settings, in one place. The menu is built from this, so
@@ -25,6 +25,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { path: 'users', label: 'Users', description: 'Invite people and reset passwords', icon: Users, group: 'Organisation', permission: 'users.manage' },
   { path: 'roles', label: 'Role profiles', description: 'What each kind of user can do', icon: ShieldCheck, group: 'Organisation', permission: 'profiles.manage' },
   { path: 'reference-data', label: 'Reference lists', description: 'Industries, stages, types, statuses, priorities', icon: ListChecks, group: 'Organisation', permission: 'reference.manage' },
+  { path: 'hierarchies', label: 'Hierarchies (Alpha)', description: 'Finance, line and project structures of firms and people', icon: Network, group: 'Organisation', permission: 'hierarchies.view' },
   { path: 'deal-rules', label: 'Deal stage rules', description: 'Which stages a deal must go through first', icon: GitBranch, group: 'Organisation', permission: 'dealrules.manage' },
   { path: 'backups', label: 'Backups', description: 'Saved copies of your data', icon: DatabaseBackup, group: 'Organisation', permission: 'backups.manage' },
   { path: 'audit', label: 'Audit log', description: 'Who changed what, and when', icon: History, group: 'Organisation', permission: 'audit.view' },

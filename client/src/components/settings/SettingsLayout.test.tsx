@@ -20,6 +20,7 @@ const ADMIN = [
   'datamodel.view',
   'appearance.manage',
   'dealrules.manage',
+  'hierarchies.view',
 ];
 
 // The same shape as the real routes, with a marker in place of each page.
@@ -68,6 +69,7 @@ describe('Settings menu', () => {
       'Users',
       'Role profiles',
       'Reference lists',
+      'Hierarchies (Alpha)',
       'Deal stage rules',
       'Backups',
       'Audit log',
@@ -89,6 +91,14 @@ describe('Settings menu', () => {
     permissions = ['users.manage'];
     renderAt('/settings');
     expect(within(menu()).queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument();
+  });
+
+  it('shows Hierarchies (Alpha) under Organisation to someone who can view hierarchies', () => {
+    permissions = ['hierarchies.view'];
+    renderAt('/settings');
+    expect(within(menu()).getAllByRole('link').map((a) => a.textContent)).toEqual(['My details', 'Appearance', 'Hierarchies (Alpha)']);
+    expect(within(menu()).getByRole('link', { name: 'Hierarchies (Alpha)' })).toHaveAttribute('href', '/settings/hierarchies');
+    expect(within(menu()).getByText('Organisation')).toBeInTheDocument();
   });
 
   it('shows only the organisation pages a person has permission for', () => {

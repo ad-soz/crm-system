@@ -94,8 +94,8 @@ export default function HierarchyDetail() {
 
   return (
     <div>
-      <Link to="/hierarchies" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-        <ArrowLeft className="h-4 w-4" /> Hierarchies
+      <Link to="/settings/hierarchies" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+        <ArrowLeft className="h-4 w-4" /> Hierarchies (Alpha)
       </Link>
       <PageHeader
         title={hierarchy.name}

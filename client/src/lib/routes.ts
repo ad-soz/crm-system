@@ -6,7 +6,6 @@ import {
   contactsQuery,
   dashboardQuery,
   dealsQuery,
-  hierarchiesQuery,
   peopleQuery,
   referenceListQuery,
   tasksQuery,
@@ -92,12 +91,6 @@ export function prefetchRoute(key: string, can: (permission: string) => boolean)
       Pages.Contacts.preload();
       warm(contactsQuery({}));
       warm(referenceListQuery('contact-types'));
-      break;
-    case 'hierarchies':
-      Pages.Hierarchies.preload();
-      warm(hierarchiesQuery({}));
-      warm(referenceListQuery('hierarchy-types'));
-      warm(referenceListQuery('hierarchy-subtypes'));
       break;
     case 'reports':
       // The report is deliberately re-read every time it opens (so it never shows stale figures), so only its code is warmed.

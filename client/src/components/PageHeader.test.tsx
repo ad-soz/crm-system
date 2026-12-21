@@ -64,7 +64,6 @@ describe('every page in the left-hand menu has the same title structure', () => 
     reports: 'pages/Reports.tsx',
     tasks: 'pages/Tasks.tsx',
     contacts: 'pages/Contacts.tsx',
-    hierarchies: 'pages/Hierarchies.tsx',
     settings: 'components/settings/SettingsLayout.tsx',
   };
   const SRC = join(__dirname, '..');

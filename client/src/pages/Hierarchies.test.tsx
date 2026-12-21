@@ -96,9 +96,9 @@ describe('One hierarchy', () => {
   const show = () =>
     renderWithProviders(
       <Routes>
-        <Route path="/hierarchies/:id" element={<HierarchyDetail />} />
+        <Route path="/settings/hierarchies/:id" element={<HierarchyDetail />} />
       </Routes>,
-      { route: '/hierarchies/h1' },
+      { route: '/settings/hierarchies/h1' },
     );
 
   it('shows firms and people in their structure', async () => {

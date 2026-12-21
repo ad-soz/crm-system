@@ -118,7 +118,7 @@ describe('NavigationSection', () => {
 describe('NavigationSection: menu order', () => {
   const rows = () => within(screen.getByRole('list', { name: 'Menu order' })).getAllByRole('listitem');
   const order = () => rows().map((r) => r.textContent);
-  const DEFAULT = ['Dashboard', 'People', 'Companies', 'Deals', 'Reports', 'Tasks', 'Contacts', 'Hierarchies', 'Settings'];
+  const DEFAULT = ['Dashboard', 'People', 'Companies', 'Deals', 'Reports', 'Tasks', 'Contacts', 'Settings'];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -162,7 +162,7 @@ describe('NavigationSection: menu order', () => {
   it('says what moved, for screen readers', async () => {
     render(<NavigationSection />);
     await userEvent.click(screen.getByRole('button', { name: 'Move Deals up' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Deals moved to position 3 of 9');
+    expect(screen.getByRole('status')).toHaveTextContent('Deals moved to position 3 of 8');
   });
 
   it('saves the new order', async () => {
@@ -172,7 +172,7 @@ describe('NavigationSection: menu order', () => {
     await userEvent.click(orderCard().getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(put).toHaveBeenCalledWith('/branding', {
-        navOrder: ['dashboard', 'people', 'deals', 'companies', 'reports', 'tasks', 'contacts', 'hierarchies', 'settings'],
+        navOrder: ['dashboard', 'people', 'deals', 'companies', 'reports', 'tasks', 'contacts', 'settings'],
       }),
     );
   });

@@ -52,7 +52,7 @@ export default function Hierarchies() {
     onSuccess: (res) => {
       setCreating(false);
       done('Hierarchy created');
-      navigate(`/hierarchies/${res.data.id}`);
+      navigate(`/settings/hierarchies/${res.data.id}`);
     },
     onError,
   });
@@ -68,7 +68,7 @@ export default function Hierarchies() {
   return (
     <div>
       <PageHeader
-        title="Hierarchies"
+        title="Hierarchies (Alpha)"
         description="Finance, line, project and other structures of firms and people"
         action={
           canManage && (
@@ -125,7 +125,7 @@ export default function Hierarchies() {
           </TableHeader>
           <TableBody>
             {rows.map((h) => (
-              <TableRow key={h.id} className="cursor-pointer" onClick={() => navigate(`/hierarchies/${h.id}`)}>
+              <TableRow key={h.id} className="cursor-pointer" onClick={() => navigate(`/settings/hierarchies/${h.id}`)}>
                 <TableCell className="font-medium">
                   {h.name} {!h.isActive && <Badge variant="secondary">Retired</Badge>}
                 </TableCell>
