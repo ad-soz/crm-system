@@ -390,13 +390,6 @@ export function useNameSearch(kind: 'person' | 'company', search: string) {
 }
 
 // ---- Sample data ----
-export interface TestDataStatus {
-  keep: number;
-  defaultKeep: number;
-  maxKeep: number;
-  /** Sample records currently in the database, by kind. */
-  tracked: { companies: number; people: number; deals: number; contacts: number; tasks: number };
-}
 export interface RecentPreview {
   days: number;
   since: string;
@@ -408,11 +401,5 @@ export function useRecentPreview(days: number | null) {
     queryKey: ['test-data', 'recent', days],
     queryFn: async () => (await api.get<RecentPreview>('/setup/test-data/recent', { params: { days } })).data,
     enabled: days !== null,
-  });
-}
-export function useTestDataStatus() {
-  return useQuery({
-    queryKey: ['test-data'],
-    queryFn: async () => (await api.get<TestDataStatus>('/setup/test-data')).data,
   });
 }

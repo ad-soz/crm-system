@@ -43,67 +43,13 @@ beforeEach(() => {
   });
 });
 
-describe('Settings > Test data: clean up sample data', () => {
-  it('shows how much sample data there is and starts at the saved number to keep', async () => {
+describe('Settings > Test data', () => {
+  it('has no "Clean up sample data" section', async () => {
     renderWithProviders(<TestDataSection />);
-    expect(await screen.findByTestId('sample-counts')).toHaveTextContent('1,000 companies, 1,000 people, 1,000 deals, 1,000 contacts, 100 tasks');
-    expect(screen.getByLabelText(/rows to keep/i)).toHaveValue(50);
-  });
-
-  it('asks first, and only then cleans up, saying what was left', async () => {
-    renderWithProviders(<TestDataSection />);
-    await screen.findByTestId('sample-counts');
-    await userEvent.click(screen.getByRole('button', { name: 'Clean up sample data' }));
-    expect(screen.getByText(/can't be undone/i)).toBeInTheDocument();
-    expect(api.post).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Clean up' }));
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/setup/test-data/cleanup', {}));
-    expect(await screen.findByText(/Left: 50 companies, 60 people, 40 deals, 45 contacts, 10 tasks/)).toBeInTheDocument();
-    // The number was not changed, so nothing is saved.
-    expect(api.put).not.toHaveBeenCalled();
-  });
-
-  it('saves a changed number to keep before cleaning up', async () => {
-    renderWithProviders(<TestDataSection />);
-    await screen.findByTestId('sample-counts');
-    const input = screen.getByLabelText(/rows to keep/i);
-    await userEvent.clear(input);
-    await userEvent.type(input, '120');
-    await userEvent.click(screen.getByRole('button', { name: 'Clean up sample data' }));
-    expect(screen.getByText(/about 120 of each kind/i)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Clean up' }));
-    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/setup/test-data/keep', { keep: 120 }));
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/setup/test-data/cleanup', {}));
-  });
-
-  it('will not clean up with a number that is not a whole number from 0 up', async () => {
-    renderWithProviders(<TestDataSection />);
-    await screen.findByTestId('sample-counts');
-    const input = screen.getByLabelText(/rows to keep/i);
-    await userEvent.clear(input);
-    await userEvent.type(input, '-5');
-    expect(screen.getByRole('button', { name: 'Clean up sample data' })).toBeDisabled();
-    expect(screen.getByText(/whole number from 0 to 10,000/i)).toBeInTheDocument();
-    await userEvent.clear(input);
-    await userEvent.type(input, '0');
-    expect(screen.getByRole('button', { name: 'Clean up sample data' })).toBeEnabled();
-  });
-
-  it('has nothing to clean up when there is no sample data', async () => {
-    currentStatus = status({ tracked: { companies: 0, people: 0, deals: 0, contacts: 0, tasks: 0 } });
-    renderWithProviders(<TestDataSection />);
-    await screen.findByTestId('sample-counts');
-    expect(screen.getByRole('button', { name: 'Clean up sample data' })).toBeDisabled();
-  });
-
-  it('shows the server message when the cleanup fails', async () => {
-    (api.post as any).mockRejectedValue({ isAxiosError: true, response: { data: { message: 'Database busy' } } });
-    renderWithProviders(<TestDataSection />);
-    await screen.findByTestId('sample-counts');
-    await userEvent.click(screen.getByRole('button', { name: 'Clean up sample data' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Clean up' }));
-    expect(await screen.findByText(/database busy/i)).toBeInTheDocument();
+    await screen.findByTestId('recent-counts');
+    expect(screen.queryByText('Clean up sample data')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/rows to keep/i)).not.toBeInTheDocument();
+    expect(api.get).not.toHaveBeenCalledWith('/setup/test-data');
   });
 });
 
