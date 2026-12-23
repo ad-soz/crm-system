@@ -397,6 +397,19 @@ export interface TestDataStatus {
   /** Sample records currently in the database, by kind. */
   tracked: { companies: number; people: number; deals: number; contacts: number; tasks: number };
 }
+export interface RecentPreview {
+  days: number;
+  since: string;
+  counts: { companies: number; people: number; deals: number; contacts: number; tasks: number; testUsers: number };
+}
+/** How many records "Delete recent records" would remove for this many days. */
+export function useRecentPreview(days: number | null) {
+  return useQuery({
+    queryKey: ['test-data', 'recent', days],
+    queryFn: async () => (await api.get<RecentPreview>('/setup/test-data/recent', { params: { days } })).data,
+    enabled: days !== null,
+  });
+}
 export function useTestDataStatus() {
   return useQuery({
     queryKey: ['test-data'],

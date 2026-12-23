@@ -1,6 +1,13 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { BackupsService } from '../backups/backups.service';
 import { planKeep, toRemove } from './test-data-cleanup';
+
+const DAY = 24 * 60 * 60 * 1000;
+/** Furthest back "Delete recent records" can reach. */
+export const MAX_DAYS = 90;
+/** Sign-in accounts made by the automated tests; real users are never deleted. */
+const TEST_USER_DOMAIN = '@test.local';
 
 export const TEST_DATA_KEEP_KEY = 'test_data_keep';
 export const DEFAULT_KEEP = 50;
@@ -33,7 +40,10 @@ const chunks = <T>(list: T[]): T[][] => {
  */
 @Injectable()
 export class TestDataCleanupService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    @Optional() private backups?: BackupsService,
+  ) {}
 
   async getKeep(): Promise<number> {
     const row = await this.prisma.appSetting.findUnique({ where: { key: TEST_DATA_KEEP_KEY } });
@@ -126,6 +136,59 @@ export class TestDataCleanupService {
       kept: { Company: after.tracked.companies, Person: after.tracked.people, Deal: after.tracked.deals, Contact: after.tracked.contacts, Task: after.tracked.tasks },
       protectedCount,
     };
+  }
+
+  /** What "Delete recent records" would remove, without changing anything. */
+  async previewRecent(days: number, now: Date = new Date()) {
+    this.checkDays(days);
+    const since = new Date(now.getTime() - days * DAY);
+    const created = { createdAt: { gte: since } };
+    const [companies, people, deals, contacts, tasks, testUsers] = await Promise.all([
+      this.prisma.company.count({ where: created }),
+      this.prisma.person.count({ where: created }),
+      this.prisma.deal.count({ where: created }),
+      this.prisma.contact.count({ where: created }),
+      this.prisma.task.count({ where: created }),
+      this.prisma.user.count({ where: { ...created, email: { endsWith: TEST_USER_DOMAIN } } }),
+    ]);
+    return { days, since: since.toISOString(), counts: { companies, people, deals, contacts, tasks, testUsers } };
+  }
+
+  /**
+   * Delete every company, person, deal, contact and task created in the last `days` days,
+   * and the test sign-in accounts (@test.local) made in that time. Real users, reference
+   * lists, hierarchies and settings are kept. A backup is made first, so it can be undone.
+   * Older records that pointed at a deleted one keep everything else and lose that link.
+   * Everything is deleted together or not at all.
+   */
+  async deleteRecent(days: number, actingUserId: string, now: Date = new Date()) {
+    const preview = await this.previewRecent(days, now);
+    const backup = this.backups ? await this.backups.create('manual') : null;
+    const created = { createdAt: { gte: new Date(preview.since) } };
+
+    const deleted = await this.prisma.$transaction(
+      async (tx) => {
+        // Children first, so nothing is left pointing at a record that is about to go.
+        const tasks = (await tx.task.deleteMany({ where: created })).count;
+        const contacts = (await tx.contact.deleteMany({ where: created })).count;
+        const deals = (await tx.deal.deleteMany({ where: created })).count;
+        const people = (await tx.person.deleteMany({ where: created })).count;
+        const companies = (await tx.company.deleteMany({ where: created })).count;
+        const testUsers = (
+          await tx.user.deleteMany({ where: { ...created, email: { endsWith: TEST_USER_DOMAIN }, NOT: { id: actingUserId } } })
+        ).count;
+        await this.pruneTracking(tx);
+        return { companies, people, deals, contacts, tasks, testUsers };
+      },
+      { timeout: 120_000, maxWait: 30_000 },
+    );
+    return { since: preview.since, deleted, backup: backup?.name ?? null };
+  }
+
+  private checkDays(days: number) {
+    if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) {
+      throw new BadRequestException(`Enter a whole number of days from 1 to ${MAX_DAYS}`);
+    }
   }
 
   private checkKeep(keep: number) {
