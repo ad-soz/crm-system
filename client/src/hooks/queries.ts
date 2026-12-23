@@ -388,3 +388,18 @@ export function useNameSearch(kind: 'person' | 'company', search: string) {
     staleTime: 30_000,
   });
 }
+
+// ---- Sample data ----
+export interface TestDataStatus {
+  keep: number;
+  defaultKeep: number;
+  maxKeep: number;
+  /** Sample records currently in the database, by kind. */
+  tracked: { companies: number; people: number; deals: number; contacts: number; tasks: number };
+}
+export function useTestDataStatus() {
+  return useQuery({
+    queryKey: ['test-data'],
+    queryFn: async () => (await api.get<TestDataStatus>('/setup/test-data')).data,
+  });
+}

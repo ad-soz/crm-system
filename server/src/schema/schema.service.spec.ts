@@ -13,7 +13,7 @@ describe('SchemaService', () => {
     expect(names).toEqual([
       'AppSetting', 'AuditActor', 'AuditLog', 'Company', 'CompanyIndustry', 'Contact', 'ContactType', 'Deal', 'DealStage',
       'DealStageChange', 'Hierarchy', 'HierarchyMember', 'HierarchySubtype', 'HierarchyType', 'Industry', 'Person', 'PersonContact',
-      'ReferenceFieldSetting', 'RoleProfile', 'Task', 'TaskPriority', 'TaskStatus', 'User',
+      'ReferenceFieldSetting', 'RoleProfile', 'Task', 'TaskPriority', 'TaskStatus', 'TestDataRecord', 'User',
     ]);
   });
 

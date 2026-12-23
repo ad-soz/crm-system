@@ -382,3 +382,18 @@ model HierarchyMember {
   @@index([companyId])
   @@map("hierarchy_members")
 }
+
+// ---- Test data ----
+/// Which records were made by "Create sample data", so "Clean up sample data" only ever removes those.
+/// entity is the table's model name (Company, Person, Deal, Contact or Task). No relations, so the
+/// real tables are untouched.
+model TestDataRecord {
+  entity    String
+  recordId  String   @map("record_id")
+  batchId   String   @map("batch_id")
+  createdAt DateTime @default(now())
+
+  @@id([entity, recordId])
+  @@index([batchId])
+  @@map("test_data_records")
+}

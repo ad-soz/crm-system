@@ -28,6 +28,7 @@ describe('schema model operations', () => {
       'Task',
       'TaskPriority',
       'TaskStatus',
+      'TestDataRecord',
       'User',
     ]);
   });

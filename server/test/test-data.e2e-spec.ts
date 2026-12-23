@@ -31,6 +31,7 @@ describe('Settings > Test data (e2e)', () => {
       await prisma.deal.deleteMany({ where: { id: { in: deals } } });
       await prisma.person.deleteMany({ where: { id: { in: people } } });
       await prisma.company.deleteMany({ where: since });
+      await prisma.testDataRecord.deleteMany({ where: since });
     }
     await deleteTestUsers(prisma, [admin, rep]);
     await app.close();

@@ -44,6 +44,7 @@ export const UNAUDITED_TABLES = [
   'audit_log', // the history itself
   'audit_actor', // who is acting right now
   'deal_stage_changes', // already a history of its own (and its "used" flag would only add noise)
+  'test_data_records', // bookkeeping for sample data: thousands of rows a click, and the records themselves are audited
 ];
 
 /** Columns never recorded: they change on every save, or are secret. */

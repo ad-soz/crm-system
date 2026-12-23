@@ -212,7 +212,7 @@ describe('Audit log (e2e)', () => {
   it('covers every table that holds data, now and as tables are added', async () => {
     const tables = (await prisma.$queryRawUnsafe<{ name: string }[]>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)).map((t) => t.name);
     const triggers = new Set((await prisma.$queryRawUnsafe<{ name: string }[]>(`SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'crm_aud_%'`)).map((t) => t.name));
-    const skipped = ['_prisma_migrations', 'audit_log', 'audit_actor', 'deal_stage_changes'];
+    const skipped = ['_prisma_migrations', 'audit_log', 'audit_actor', 'deal_stage_changes', 'test_data_records'];
     const unaudited = tables.filter((t) => !skipped.includes(t) && !triggers.has(`crm_aud_${t}_ins`));
     expect(unaudited).toEqual([]);
   });

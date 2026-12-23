@@ -68,6 +68,20 @@ export class SeedDataController {
           await insert(data.deals, (a) => tx.deal.createMany(a));
           await insert(data.contacts, (a) => tx.contact.createMany(a));
           await insert(data.tasks, (a) => tx.task.createMany(a));
+
+          // Remember what was made, so "Clean up sample data" only ever removes these.
+          const batchId = randomUUID();
+          const mark = (entity: string, rows: { id: string }[]) => rows.map((r) => ({ entity, recordId: r.id, batchId }));
+          await insert(
+            [
+              ...mark('Company', data.companies),
+              ...mark('Person', data.people),
+              ...mark('Deal', data.deals),
+              ...mark('Contact', data.contacts),
+              ...mark('Task', data.tasks),
+            ],
+            (a) => tx.testDataRecord.createMany(a),
+          );
         },
         { timeout: 120_000, maxWait: 30_000 },
       );
